@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050505">
+<title>Tensoria</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23050505'/%3E%3Ctext x='8' y='44' fill='white' font-family='Arial' font-size='36' font-weight='700'%3Et%3C/text%3E%3Crect x='34' y='40' width='18' height='5' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #10141c;
+    --line: rgba(255,255,255,.09);
+    --line-strong: rgba(255,255,255,.18);
+    --text: #f4f6f8;
+    --mute: #9aa3b2;
+    --dim: #7c8696;
+    --green: #5ddeaf;
+    --signal: #7ee7ff;
+    --plot: #f0c674;
+    --font: Inter, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+  body { font-family: var(--font); font-size: 15px; -webkit-font-smoothing: antialiased; }
+  button, textarea { font: inherit; color: inherit; }
+  button { background: none; border: 0; padding: 0; }
+  ::selection { background: #fff; color: #050505; }
+  :focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
+  p, h1, h2 { margin: 0; }
+
+  #intro { position: fixed; inset: 0; z-index: 5; background: #0c1018; transition: opacity .65s ease; }
+  #intro.leave { opacity: 0; pointer-events: none; }
+  #field { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 44%, transparent 0 14%, rgba(0,0,0,.45) 30%, #000 52%);
+    mask-image: radial-gradient(ellipse at 50% 44%, transparent 0 14%, rgba(0,0,0,.45) 30%, #000 52%); }
+  .intro-inner { position: relative; z-index: 1; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px 24px 10vh; }
+  #introMark { width: 86px; height: 86px; color: #fff; margin-bottom: 18px; }
+  #introMark path { stroke-dasharray: 160; stroke-dashoffset: 160; animation: draw 1.25s cubic-bezier(.16,1,.3,1) forwards; }
+  #introMark circle { opacity: 0; transform-box: fill-box; transform-origin: center; animation: pop .4s cubic-bezier(.16,1,.3,1) forwards; }
+  #introMark circle:nth-child(1) { animation-delay: .2s; }
+  #introMark circle:nth-child(2) { animation-delay: .32s; }
+  #introMark circle:nth-child(3) { animation-delay: .44s; }
+  #introMark circle:nth-child(4) { animation-delay: .56s; }
+  #introMark.live path { stroke-dasharray: 7 11; animation: flow 2.4s linear infinite; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes pop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+  @keyframes flow { to { stroke-dashoffset: -72; } }
+  #introLogo { display: flex; align-items: flex-end; justify-content: center; font-weight: 700; font-size: clamp(64px, 12vw, 124px); letter-spacing: -.062em; line-height: .8; color: #fff; }
+  #introLogo span { display: inline-block; opacity: 0; transform: translateY(.28em); animation: rise .9s cubic-bezier(.16,1,.3,1) forwards; }
+  #introLogo .us { width: .40em; height: .068em; margin: 0 0 .115em .065em; background: currentColor; border-radius: 1px; display: block; opacity: 0; transform: scaleX(0); transform-origin: left center; animation: mark .45s cubic-bezier(.16,1,.3,1) forwards; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  @keyframes mark { to { opacity: 1; transform: none; } }
+  .slogan { margin: 22px 0 0; max-width: 16em; font-size: clamp(16px, 2.1vw, 20px); line-height: 1.45; letter-spacing: -.025em; font-weight: 500; color: #d7dde6; opacity: 0; animation: rise .8s cubic-bezier(.16,1,.3,1) .85s forwards; }
+  .enter { margin-top: 26px; height: 46px; padding: 0 28px; border-radius: 8px; background: #fff; color: #111; font-weight: 550; font-size: 14px; letter-spacing: -.01em; cursor: pointer; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .6s ease, transform .6s ease, background .2s; }
+  .enter.on { opacity: 1; transform: none; pointer-events: auto; }
+  .enter.on:hover { background: #e6e6e6; }
+  .under { margin-top: 14px; color: #6f6f78; font-size: 12px; }
+
+  #app { display: none; height: 100%; }
+  #app.on { display: flex; }
+  aside.nav { width: 232px; flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: #0e131b; }
+  .side-top { padding: 22px 18px 10px; display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; color: #fff; cursor: pointer; }
+  .brand .mark { width: 28px; height: 28px; display: block; }
+  .word { display: inline-flex; align-items: flex-end; font-weight: 700; letter-spacing: -.062em; font-size: 22px; line-height: .8; color: #fff; cursor: pointer; }
+  .word i { width: .40em; height: .072em; margin: 0 0 .105em .06em; background: #fff; border-radius: 1px; display: block; }
+  .xp-mobile { display: none; font-family: var(--mono); font-size: 12px; color: var(--mute); }
+  aside.nav nav { display: flex; flex-direction: column; gap: 2px; padding: 8px; }
+  aside.nav nav button { text-align: left; padding: 9px 12px; border-radius: 8px; color: #a2a2aa; font-size: 14px; cursor: pointer; }
+  aside.nav nav button.on, aside.nav nav button:hover { color: #fff; background: rgba(255,255,255,.05); }
+  .side-foot { margin-top: auto; padding: 8px 18px 20px; }
+  .lvl { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+  #xpText { margin-top: 8px; font-size: 22px; letter-spacing: -.04em; font-weight: 600; }
+  .bar { margin-top: 12px; height: 2px; background: #1b1b1e; }
+  .bar > div { height: 100%; background: var(--signal); width: 0; }
+  #streakText { margin-top: 10px; color: var(--dim); font-size: 12px; }
+  .textbtn { margin-top: 18px; color: var(--dim); font-size: 13px; cursor: pointer; }
+  .textbtn:hover { color: #fff; }
+
+  main { flex: 1; min-width: 0; overflow: auto; padding: 40px 44px 88px;
+    background:
+      radial-gradient(820px 360px at 100% -8%, rgba(126,231,255,.09), transparent 60%),
+      radial-gradient(640px 320px at 0% 110%, rgba(240,198,116,.06), transparent 55%),
+      var(--bg); }
+  .view { animation: fade .45s cubic-bezier(.16,1,.3,1); max-width: 1080px; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); margin-bottom: 12px; }
+  h1.page { font-size: clamp(34px, 4vw, 46px); line-height: 1.02; letter-spacing: -.045em; font-weight: 600; }
+  .lede { margin-top: 14px; max-width: 52ch; color: #a7a7af; font-size: 16px; line-height: 1.55; }
+  .back { display: inline-block; margin-bottom: 18px; color: #9a9aa2; font-size: 13px; cursor: pointer; }
+  .back:hover { color: #fff; }
+
+  .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin: 32px 0 8px; }
+  .levels article { background: #10141c; padding: 18px 16px 16px; }
+  .levels strong { display: block; font-size: 14px; font-weight: 600; letter-spacing: -.02em; }
+  .levels em { display: block; margin-top: 6px; font-style: normal; font-family: var(--mono); font-size: 11px; color: var(--mute); }
+  .levels p { margin-top: 10px; color: #b7b7be; font-size: 13px; line-height: 1.45; }
+  .levels .meter { margin-top: 14px; width: 100%; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 56px; align-items: start; margin-top: 12px; }
+  .sticky { position: sticky; top: 28px; }
+  .system { border: 1px solid var(--line); border-radius: 18px; padding: 20px 16px 6px; background: #171d27; }
+  .kicker { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #7d7d86; padding: 0 8px 12px; }
+  .kicker em { font-style: normal; color: var(--green); letter-spacing: .08em; }
+  .mod, .steps button, .rowbtn, .card { cursor: pointer; }
+  .mod { width: 100%; display: grid; grid-template-columns: 42px 1fr auto; gap: 12px; padding: 20px 8px; border-bottom: 1px solid var(--line); text-align: left; color: inherit; background: transparent; }
+  .mod:hover .mt { color: #fff; }
+  .idx { font-family: var(--mono); font-size: 12px; color: var(--dim); padding-top: 5px; }
+  .mt { display: block; font-size: 18px; letter-spacing: -.03em; font-weight: 600; }
+  .mb { display: block; margin-top: 4px; color: var(--mute); font-size: 13px; line-height: 1.4; }
+  .meta { font-family: var(--mono); font-size: 12px; color: #7a7a84; padding-top: 5px; }
+  .meter { display: block; margin-top: 10px; height: 2px; background: #1b1b1e; width: min(220px, 100%); }
+  .meter b { display: block; height: 100%; background: var(--signal); }
+  .band { display: flex; justify-content: space-between; gap: 20px; align-items: baseline; padding: 34px 8px 4px; }
+  .band strong { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+  .band span { color: var(--mute); font-size: 13px; text-align: right; max-width: 420px; line-height: 1.45; }
+
+  .steps button { display: grid; grid-template-columns: 22px 1fr; gap: 8px; width: 100%; text-align: left; padding: 12px 8px; border-top: 1px solid var(--line); color: #8a8a93; border-radius: 0; }
+  .steps button.on { color: #fff; background: rgba(255,255,255,.03); }
+  .steps button b { display: block; font-weight: 600; font-size: 14px; letter-spacing: -.02em; }
+  .steps button small { display: block; margin-top: 3px; font-size: 12px; color: var(--dim); }
+  .steps button.done small { color: var(--green); }
+  .stepn { display: grid; grid-template-columns: 16px 1fr; gap: 10px; padding: 12px 8px; border-top: 1px solid var(--line); }
+  .stepn i { font-style: normal; font-family: var(--mono); font-size: 12px; color: #8a8a93; }
+  .stepn b { display: block; font-weight: 600; font-size: 14px; letter-spacing: -.02em; }
+  .stepn span { display: block; margin-top: 3px; color: var(--mute); font-size: 13px; line-height: 1.45; }
+
+  .lesson { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 48px; align-items: start; }
+  .prose { max-width: 68ch; }
+  .prose p { color: #c6c6cc; font-size: 16px; line-height: 1.65; }
+  .prose p + p { margin-top: 12px; }
+  .prose .lead { color: #f3f3f4; font-size: 18px; letter-spacing: -.02em; }
+  .note { margin-top: 16px; color: #a9a9b1; font-size: 15px; line-height: 1.6; max-width: 68ch; }
+  .code { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #080808; margin-top: 18px; }
+  .code .bar, .runbar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; color: #8a8a92; font-family: var(--mono); font-size: 12px; }
+  .code .bar { border-bottom: 1px solid var(--line); }
+  .runbar { border-top: 1px solid var(--line); }
+  pre, textarea { font-family: var(--mono); font-size: 13px; line-height: 1.65; }
+  pre { margin: 0; padding: 16px 14px 18px; overflow: auto; color: #e8e8ec; white-space: pre-wrap; }
+  textarea { display: block; width: 100%; min-height: 230px; border: 0; background: transparent; padding: 16px 14px; outline: none; resize: vertical; }
+  #stdout { border-top: 1px solid var(--line); min-height: 72px; color: #c8c8ce; }
+  #status { margin-left: auto; }
+  .primary, .ghost { height: 40px; padding: 0 16px; border-radius: 8px; font-size: 14px; font-weight: 550; cursor: pointer; }
+  .primary { background: #fff; color: #111; }
+  .primary:hover { background: #e6e6e6; }
+  .primary:disabled { opacity: .45; cursor: wait; }
+  .ghost { border: 1px solid var(--line-strong); color: #e4e4e7; }
+  .ghost:hover { border-color: #fff; }
+  .actions { display: flex; align-items: center; gap: 14px; margin-top: 26px; flex-wrap: wrap; }
+  .msg { min-height: 1.3em; margin-top: 14px; font-size: 14px; }
+  .msg.bad { color: #ff9b9b; }
+  .msg.ok { color: var(--green); }
+  .qcount { margin: 20px 0 8px; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+  .opt { display: block; width: 100%; max-width: 560px; text-align: left; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-top: 8px; color: #dedee3; cursor: pointer; line-height: 1.45; }
+  .opt:hover { border-color: rgba(255,255,255,.4); }
+  .opt.good { border-color: var(--green); color: #fff; }
+  details.hint { margin-top: 14px; max-width: 68ch; }
+  details.hint summary { cursor: pointer; color: #d0d0d6; font-size: 14px; }
+  details.hint p { color: var(--mute); font-size: 14px; line-height: 1.5; margin-top: 8px; }
+  .points { list-style: none; margin: 18px 0 0; padding: 0; max-width: 68ch; }
+  .points li { padding: 11px 0; border-top: 1px solid var(--line); color: #d5d5db; line-height: 1.5; }
+  .tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .tools span { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 5px 9px; color: #d0d0d6; }
+  .bars { margin: 20px 0 4px; max-width: 440px; }
+  .bars div { display: grid; grid-template-columns: 28px 1fr 36px; gap: 10px; align-items: center; margin: 8px 0; }
+  .bars b { display: block; height: 6px; background: #fff; border-radius: 99px; }
+  .bars span, .bars em { font-family: var(--mono); font-size: 12px; color: #9a9aa2; font-style: normal; }
+  .px { display: grid; grid-template-columns: repeat(8, 14px); gap: 3px; margin: 18px 0 6px; }
+  .px i { width: 14px; height: 14px; background: #161616; display: block; }
+  .px i.on { background: var(--signal); }
+  .signal { display: grid; grid-template-columns: 240px 1fr; gap: 18px; align-items: center; margin-top: 26px; border: 1px solid var(--line); border-radius: 18px; padding: 14px 18px; background: linear-gradient(90deg, rgba(126,231,255,.1), rgba(255,255,255,.02) 55%); }
+  .signal p { color: #d5dbe3; font-size: 15px; line-height: 1.5; max-width: 48ch; }
+  .signal .loss { width: 100%; height: auto; display: block; }
+  .fig { margin-top: 20px; max-width: 520px; border: 1px solid var(--line); border-radius: 16px; padding: 16px; background: linear-gradient(180deg, rgba(126,231,255,.08), rgba(255,255,255,.02)); }
+  .fig .cap { margin-top: 12px; font-family: var(--mono); font-size: 12px; color: #c5ced8; line-height: 1.5; }
+  .matrix, .cells { display: grid; gap: 6px; }
+  .matrix { grid-template-columns: repeat(3, 46px); }
+  .cells { grid-template-columns: repeat(5, 46px); }
+  .matrix b, .cells b { height: 46px; display: grid; place-items: center; border-radius: 10px; background: #1c2430; border: 1px solid rgba(126,231,255,.28); font-size: 16px; }
+  .cells b.on { background: rgba(126,231,255,.2); border-color: var(--signal); color: #fff; }
+  .sliders { display: grid; gap: 8px; margin-top: 12px; }
+  .sliders label { display: grid; grid-template-columns: 28px 1fr 36px; gap: 8px; align-items: center; font-family: var(--mono); font-size: 12px; color: #d5dbe3; }
+  .sliders input { accent-color: #7ee7ff; width: 100%; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips span { border: 1px solid var(--line-strong); border-radius: 999px; padding: 6px 10px; font-size: 13px; }
+  .chips em { font-style: normal; color: var(--signal); font-family: var(--mono); margin-left: 6px; }
+  .split { display: flex; gap: 6px; }
+  .split i { width: 28px; height: 36px; border-radius: 6px; background: rgba(126,231,255,.85); display: block; }
+  .split i.test { background: var(--plot); }
+  .conv { position: relative; display: flex; gap: 6px; }
+  .conv b { width: 42px; height: 48px; border-radius: 8px; display: grid; place-items: center; background: #1c2430; border: 1px solid var(--line-strong); }
+  .conv b.hot { border-color: var(--signal); }
+  .conv .win { position: absolute; left: 0; top: -4px; width: 96px; height: 56px; border: 2px solid var(--plot); border-radius: 10px; animation: slide 2.6s ease-in-out infinite; pointer-events: none; }
+  @keyframes slide { 0%, 15% { transform: translateX(0); } 40%, 55% { transform: translateX(48px); } 80%, 100% { transform: translateX(144px); } }
+  .plane { width: 100%; max-width: 280px; height: auto; display: block; }
+  .netfig line { stroke: rgba(126,231,255,.45); stroke-width: 1.4; stroke-dasharray: 4 6; animation: flow 2.2s linear infinite; }
+  .netfig circle { fill: #d9f7ff; }
+
+  .big { font-size: clamp(72px, 12vw, 112px); letter-spacing: -.065em; font-weight: 600; line-height: .86; }
+  .sub { margin-top: 12px; color: var(--mute); }
+  .block { margin-top: 36px; }
+  .block h2 { font-size: 20px; letter-spacing: -.03em; font-weight: 600; }
+  .ach { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 0; padding: 0; list-style: none; }
+  .ach li { border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .ach li.on { border-color: rgba(62,207,142,.5); }
+  .ach b { display: block; font-size: 14px; letter-spacing: -.02em; }
+  .ach span { display: block; margin-top: 6px; color: var(--mute); font-size: 13px; line-height: 1.45; }
+  .rowbtn { width: 100%; display: grid; grid-template-columns: 1.3fr .7fr .9fr auto; gap: 16px; align-items: center; text-align: left; padding: 16px 4px; border-bottom: 1px solid var(--line); color: inherit; background: transparent; }
+  .rowbtn:hover b, .card:hover b { color: #fff; }
+  .rowbtn b { font-weight: 600; letter-spacing: -.02em; }
+  .rowbtn span { color: var(--mute); font-size: 13px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 28px; }
+  .card { border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 16px; text-align: left; color: inherit; background: transparent; }
+  .card.lock { opacity: .42; }
+  .card b { display: block; font-size: 16px; letter-spacing: -.03em; }
+  .card span { display: block; margin-top: 8px; color: #a3a3ab; font-size: 13px; line-height: 1.45; }
+  .card em { display: block; margin-top: 18px; font-style: normal; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #7c7c86; }
+  .sheet { max-width: 680px; margin-top: 28px; border: 1px solid var(--line-strong); border-radius: 18px; padding: 36px 36px 32px; position: relative; }
+  .sheet .top { display: flex; justify-content: space-between; align-items: center; }
+  .sheet h2 { margin-top: 28px; font-size: 32px; letter-spacing: -.04em; }
+  .sheet .role { margin-top: 8px; color: var(--mute); }
+  .clist { list-style: none; margin: 26px 0 0; padding: 0; }
+  .clist li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .clist i { font-style: normal; font-family: var(--mono); font-size: 12px; color: var(--dim); }
+  .sheet.issued .clist i.ok { color: var(--green); }
+  .stamp { font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
+  .sheet.issued .stamp { color: var(--green); }
+  .sign { margin-top: 26px; color: var(--dim); font-family: var(--mono); font-size: 12px; }
+
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(8px); opacity: 0; pointer-events: none; background: #101010; border: 1px solid var(--line-strong); border-radius: 8px; padding: 10px 14px; font-size: 13px; z-index: 8; transition: .3s ease; }
+  #toast.on { opacity: 1; transform: translateX(-50%); }
+
+  @media (max-width: 980px) {
+    .layout, .lesson, .signal { grid-template-columns: 1fr; }
+    .sticky { position: static; }
+    main { padding: 28px 20px 72px; }
+  }
+  @media (max-width: 800px) {
+    #app.on { flex-direction: column; }
+    aside.nav { width: 100%; border-right: 0; border-bottom: 1px solid var(--line); }
+    .side-top { padding: 14px 16px 8px; }
+    aside.nav nav { flex-direction: row; overflow-x: auto; padding: 0 10px 10px; }
+    .brand { flex-direction: row; align-items: flex-end; gap: 8px; }
+    .brand .mark { width: 22px; height: 22px; }
+    aside.nav nav button { white-space: nowrap; }
+    .side-foot { display: none; }
+    .xp-mobile { display: inline; }
+    .levels, .ach, .cards { grid-template-columns: 1fr; }
+    .rowbtn { grid-template-columns: 1fr auto; }
+    .hide-sm { display: none; }
+    .sheet { padding: 24px 18px; }
+    .band { flex-direction: column; gap: 6px; }
+    .band span { text-align: left; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #introLogo span, #introLogo .us, .slogan, #introMark path, #introMark circle, .netfig line, .conv .win { animation: none !important; opacity: 1 !important; transform: none !important; stroke-dashoffset: 0 !important; }
+    .view, #intro, .enter { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" class="sprite" aria-hidden="true"><symbol id="mark" viewBox="0 0 48 48" fill="none"><g stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M8 24L21 9L40 19L27 39L8 24"/><path d="M21 9L27 39M8 24L40 19"/></g><g fill="currentColor"><circle cx="8" cy="24" r="3.5"/><circle cx="21" cy="9" r="3.5"/><circle cx="40" cy="19" r="3.5"/><circle cx="27" cy="39" r="3.5"/></g></symbol></svg>
+<div id="intro">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="intro-inner">
+    <svg id="introMark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M8 24L21 9L40 19L27 39L8 24"/><path d="M21 9L27 39M8 24L40 19"/></g><g fill="currentColor"><circle cx="8" cy="24" r="3.5"/><circle cx="21" cy="9" r="3.5"/><circle cx="40" cy="19" r="3.5"/><circle cx="27" cy="39" r="3.5"/></g></svg>
+    <h1 id="introLogo" aria-label="tensoria">tensoria</h1>
+    <p class="slogan">Master neural architectures.<br>Build the future of AI.</p>
+    <button id="enter" class="enter" type="button" disabled>Войти</button>
+    <p class="under">Без логина и пароля</p>
+  </div>
+</div>
+
+<div id="app" inert>
+  <aside class="nav">
+    <div class="side-top">
+      <button class="brand" type="button" data-go="program" aria-label="tensoria"><svg class="mark"><use href="#mark"/></svg><span class="word">tensoria<i aria-hidden="true"></i></span></button>
+      <span id="xpMobile" class="xp-mobile"></span>
+    </div>
+    <nav aria-label="Разделы">
+      <button type="button" data-go="program">Программа</button>
+      <button type="button" data-go="progress">Прогресс</button>
+      <button type="button" data-go="labs">Лаборатории</button>
+      <button type="button" data-go="datasets">Датасеты</button>
+      <button type="button" data-go="portfolio">Портфолио</button>
+      <button type="button" data-go="cert">Сертификат</button>
+    </nav>
+    <div class="side-foot">
+      <div class="lvl" id="lvlLabel">Уровень 1</div>
+      <div id="xpText">0 XP</div>
+      <div class="bar" aria-hidden="true"><div id="xpBar"></div></div>
+      <div id="streakText">Серия ещё не начата</div>
+      <button class="textbtn" type="button" data-go="intro">К входу</button>
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const PARTS = [
+  { id: "theory", name: "Теория", text: "Теоретический материал, объяснения, схемы и визуализации." },
+  { id: "code", name: "Разбор кода", text: "Разбор реального Python-кода, объяснение функций и методов библиотек." },
+  { id: "lab", name: "Лаборатория", text: "Практика в редакторе кода с возможностью запуска Python." },
+  { id: "quiz", name: "Проверка", text: "Короткий тест по изученному материалу." },
+  { id: "challenge", name: "Практика", text: "Самостоятельное задание, которое проверяет применение знаний." },
+  { id: "summary", name: "Конспект", text: "Краткий конспект, основные понятия и список изученных инструментов." }
+];
+const XP = { theory: 10, code: 10, lab: 20, quiz: 15, challenge: 25, summary: 10 };
+const BANDS = [
+  { name: "Foundation", range: "Модули 1–4", result: "Ученик умеет работать с данными и готовить датасеты", from: 0, to: 4 },
+  { name: "Intermediate", range: "Модули 5–6", result: "Ученик умеет создавать и улучшать ML-модели", from: 4, to: 6 },
+  { name: "Advanced", range: "Модули 7–10", result: "Ученик умеет создавать нейросети и AI-продукты", from: 6, to: 10 }
+];
+
+function lastLine(out) {
+  const lines = String(out).split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  return lines.length ? lines[lines.length - 1] : "";
+}
+function near(target, eps = 0.011) {
+  return function (out) {
+    const v = parseFloat(lastLine(out).replace(",", "."));
+    return Number.isFinite(v) && Math.abs(v - target) <= eps;
+  };
+}
+function isText(s) {
+  return function (out) { return lastLine(out) === s; };
+}
+function accuracy(out) {
+  const m = String(out).match(/Accuracy:\s*([0-9]+(?:\.[0-9]+)?)/i);
+  return !!(m && parseFloat(m[1]) >= 0.9);
+}
+
+const MODS = [
+  { title: "NumPy", level: "Foundation", blurb: "Массивы, оси и маски", about: "Числа, с которыми дальше работают все модели.",
+    lessons: [
+      { title: "Форма массива",
+        theory: { lead: "Список Python хранит что угодно и перебирает элементы по одному. NumPy хранит числа одного типа и считает сразу весь массив.", paragraphs: ["Форма shape — размеры по осям. Вектор из пяти чисел имеет форму (5,), таблица из двух строк и трёх столбцов — (2, 3). dtype говорит, какие именно числа лежат внутри."] },
+        code: { file: "array.py", note: "shape — кортеж размеров, а не число элементов. Две строки и три столбца дают (2, 3). size был бы равен 6.", source: "import numpy as np\n\na = np.array([[1, 2, 3],\n              [4, 5, 6]])\nprint(a.shape)\nprint(a.dtype)" },
+        lab: { file: "mean.py", hint: "У массива есть метод mean(). Оберните результат в float(), чтобы вывод был одним числом.", check: near(5), starter: "import numpy as np\narr = np.array([3, 7, 1, 9, 5])\n# напечатайте среднее значение\n" },
+        quiz: [
+          { q: "Чем ndarray отличается от списка в расчётах?", options: ["Считает только строки", "Считает весь массив одной операцией", "Хранит только текст"], a: 1 },
+          { q: "Какая форма у матрицы из 2 строк и 3 столбцов?", options: ["(2, 3)", "(3, 2)", "(6,)"], a: 0 },
+          { q: "Зачем массиву один dtype?", options: ["Чтобы менять размер в цикле", "Чтобы хранить числа одного типа и считать их быстро", "Чтобы печатать таблицу красивее"], a: 1 }
+        ],
+        challenge: { file: "size.py", hint: "У массива есть атрибут size.", check: near(6), starter: "import numpy as np\na = np.array([[1, 2],\n              [3, 4],\n              [5, 6]])\n# напечатайте число элементов\n" },
+        summary: { points: ["Массив считает сразу все числа, без цикла по элементам.", "shape описывает оси, size — сколько чисел внутри.", "Один dtype держит массив плотным и быстрым."], tools: ["np.array", "ndarray.shape", "ndarray.size", "ndarray.mean"] } },
+      { title: "Оси и маски",
+        theory: { lead: "Ось — направление, вдоль которого функция схлопывает массив. Маска — условие, которое отбирает числа без цикла.", paragraphs: ["axis=0 идёт вдоль строк. У матрицы (2, 3) сумма по axis=0 даёт вектор длины 3. Запись a[a > 4] оставляет только элементы, прошедшие условие."] },
+        code: { file: "axis.py", note: "Сумма по axis=0 схлопнула две строки. Маска вернула одномерный набор, а не матрицу той же формы.", source: "import numpy as np\n\na = np.array([[1, 5],\n              [3, 7]])\nprint(a.sum(axis=0))\nprint(a[a > 4])" },
+        lab: { file: "sum.py", hint: "Подойдёт arr.sum() или np.sum(arr).", check: near(10), starter: "import numpy as np\narr = np.array([1, 2, 3, 4])\n# напечатайте сумму всех элементов\n" },
+        quiz: [
+          { q: "Что делает axis=0 у матрицы?", options: ["Схлопывает строки", "Схлопывает столбцы", "Меняет dtype"], a: 0 },
+          { q: "Что возвращает условие a > 0?", options: ["Одно число", "Булев массив той же формы", "Новый список Python"], a: 1 },
+          { q: "Что делает запись a[a > 4]?", options: ["Оставляет элементы больше 4", "Удаляет форму массива навсегда", "Делит каждый элемент на 4"], a: 0 }
+        ],
+        challenge: { file: "mask.py", hint: "Сначала маска arr > 4, потом размер результата.", check: near(3), starter: "import numpy as np\narr = np.array([3, 7, 1, 9, 5])\n# сколько элементов строго больше 4?\n" },
+        summary: { points: ["axis выбирает направление свёртки.", "Маска — булев массив, им индексируют.", "Отбор по условию заменяет цикл с if."], tools: ["ndarray.sum", "axis", "boolean mask"] } }
+    ] },
+  { title: "Pandas", level: "Foundation", blurb: "Таблицы и срезы", about: "Строка — объект, столбец — признак.",
+    lessons: [
+      { title: "Таблица",
+        theory: { lead: "Почти все табличные модели смотрят на данные так: строка — один объект, столбец — один признак. В Pandas столбец называется Series, вся таблица — DataFrame.", paragraphs: ["У таблицы есть индекс — метка строки. len(df) возвращает число строк, а не число ячеек."] },
+        code: { file: "frame.py", note: "Словарь столбцов становится таблицей. Каждому ключу соответствует Series одной длины.", source: "import pandas as pd\n\ndf = pd.DataFrame({\n    \"city\": [\"Москва\", \"Казань\", \"Москва\"],\n    \"age\": [24, 31, 29]\n})\nprint(len(df))\nprint(df[\"age\"].mean())" },
+        lab: { file: "age.py", hint: "Среднее столбца: df[\"age\"].mean(). Возраст 24, 31 и 29.", check: near(28), starter: "import pandas as pd\ndf = pd.DataFrame({\n    \"city\": [\"Москва\", \"Казань\", \"Москва\"],\n    \"age\": [24, 31, 29]\n})\n# напечатайте средний возраст\n" },
+        quiz: [
+          { q: "Чем является строка DataFrame в задаче обучения?", options: ["Одним объектом", "Одним признаком", "Ответом модели"], a: 0 },
+          { q: "Чем является столбец?", options: ["Индексом", "Признаком, Series", "Формой shape"], a: 1 },
+          { q: "Что возвращает len(df)?", options: ["Число строк", "Число столбцов", "Число пропусков"], a: 0 }
+        ],
+        challenge: { file: "rows.py", hint: "Число строк — len(df).", check: near(3), starter: "import pandas as pd\ndf = pd.DataFrame({\n    \"city\": [\"Москва\", \"Казань\", \"Москва\"],\n    \"age\": [24, 31, 29]\n})\n# напечатайте число строк\n" },
+        summary: { points: ["DataFrame — таблица объектов и признаков.", "Столбец хранится как Series.", "Длина таблицы — это число объектов."], tools: ["pandas.DataFrame", "Series", "len"] } },
+      { title: "Срезы",
+        theory: { lead: "Срез читается сверху вниз: сначала столбец, потом условие. Так таблицу исследуют до того, как отдать её модели.", paragraphs: ["df[\"city\"] достаёт столбец. df[df[\"city\"] == \"Москва\"] оставляет строки, где условие истинно. Агрегат вроде max считают уже по оставшемуся столбцу."] },
+        code: { file: "slice.py", note: "Условие внутри квадратных скобок — тот же приём, что маска в NumPy, только по столбцу таблицы.", source: "import pandas as pd\n\ndf = pd.DataFrame({\n    \"city\": [\"Москва\", \"Казань\", \"Москва\"],\n    \"age\": [24, 31, 29]\n})\nmsk = df[df[\"city\"] == \"Москва\"]\nprint(len(msk))" },
+        lab: { file: "moscow.py", hint: "Сумма булевой маски равна числу истинных строк.", check: near(2), starter: "import pandas as pd\ndf = pd.DataFrame({\n    \"city\": [\"Москва\", \"Казань\", \"Москва\"],\n    \"age\": [24, 31, 29]\n})\n# сколько строк с городом Москва?\n" },
+        quiz: [
+          { q: "Что возвращает df[\"age\"]?", options: ["Столбец", "Одну ячейку", "Индекс таблицы"], a: 0 },
+          { q: "Что делает df[df[\"city\"] == \"Москва\"]?", options: ["Удаляет столбец города", "Оставляет только эти строки", "Сортирует таблицу"], a: 1 },
+          { q: "Зачем таблице индекс?", options: ["Хранить dtype", "Считать среднее", "Помечать строки"], a: 2 }
+        ],
+        challenge: { file: "maxage.py", hint: "Максимум столбца — .max().", check: near(31), starter: "import pandas as pd\ndf = pd.DataFrame({\n    \"city\": [\"Москва\", \"Казань\", \"Москва\"],\n    \"age\": [24, 31, 29]\n})\n# напечатайте максимальный возраст\n" },
+        summary: { points: ["Столбец берут по имени.", "Условие оставляет строки.", "Агрегат считают по уже отобранному столбцу."], tools: ["df[col]", "boolean filter", "Series.max"] } }
+    ] },
+  { title: "Data Visualization", level: "Foundation", blurb: "Один вопрос — один график", about: "График отвечает на вопрос о данных, а не украшает отчёт.",
+    lessons: [
+      { title: "Центр и разброс",
+        theory: { lead: "Перед рисунком формулируют один вопрос. «Где центр?» — гистограмма и медиана. «Насколько значения разъехались?» — размах или стандартное отклонение.", paragraphs: ["Медиана устойчивее среднего: одно далёкое число почти не сдвигает её. На гистограмме это центральная отметка, а не хвост."] },
+        code: { file: "center.py", note: "Медиана ряда 1, 2, 2, 3, 8 равна 2. Среднее было бы больше из-за восьмёрки. График как раз показывает этот хвост.", source: "import numpy as np\n\nx = np.array([1, 2, 2, 3, 8])\nprint(np.median(x))\nprint(np.max(x) - np.min(x))" },
+        lab: { file: "median.py", hint: "Функция называется np.median.", check: near(2), starter: "import numpy as np\nx = np.array([1, 2, 2, 3, 8])\n# напечатайте медиану\n" },
+        quiz: [
+          { q: "На какой вопрос отвечает гистограмма?", options: ["Как распределены значения одного признака", "Как связан текст с картинкой", "Сколько эпох учить сеть"], a: 0 },
+          { q: "Почему медиану часто ставят рядом со средним?", options: ["Она всегда больше", "Она устойчивее к далёким значениям", "Она заменяет гистограмму"], a: 1 },
+          { q: "Что стоит решить до выбора графика?", options: ["Какой вопрос он должен ответить", "Какой шрифт у заголовка", "Сколько цветов вошло в палитру"], a: 0 }
+        ],
+        challenge: { file: "range.py", hint: "Размах — максимум минус минимум.", check: near(7), starter: "import numpy as np\nx = np.array([1, 2, 2, 3, 8])\n# напечатайте размах: max - min\n" },
+        summary: { points: ["У графика один вопрос.", "Гистограмма показывает распределение.", "Медиана держит центр, когда есть хвост."], tools: ["np.median", "np.min", "np.max"] } },
+      { title: "Сравнение категорий",
+        theory: { lead: "Категории сравнивают столбцами. Время и любой порядок — линией. У столбцов ось значений начинается с нуля, иначе разница выглядит крупнее, чем есть.", paragraphs: ["Цвет не несёт третье измерение без легенды. Если подпись уже есть на оси, отдельная заливка не нужна."], bars: [["a", 10], ["b", 40], ["c", 25]] },
+        code: { file: "bars.py", note: "max с ключом возвращает категорию, а не число. На столбчатом графике это самый длинный столбец.", source: "sales = {\"a\": 10, \"b\": 40, \"c\": 25}\nbest = max(sales, key=sales.get)\nprint(best)\nprint(sales[best])" },
+        lab: { file: "best.py", hint: "max(sales, key=sales.get) вернёт имя категории.", check: isText("b"), starter: "sales = {\"a\": 10, \"b\": 40, \"c\": 25}\n# напечатайте категорию с наибольшим значением\n" },
+        quiz: [
+          { q: "Чем сравнивать категории?", options: ["Столбцами", "Гистограммой одного числа", "Облаком точек по времени"], a: 0 },
+          { q: "Почему у столбцов ось идёт от нуля?", options: ["Так быстрее рисуется", "Иначе визуальная разница врёт", "Нулевая линия нужна только в нейросетях"], a: 1 },
+          { q: "Когда уместна линия?", options: ["Для цвета категории", "Для имени столбца", "Для времени или другого порядка"], a: 2 }
+        ],
+        challenge: { file: "total.py", hint: "Сложите значения словаря.", check: near(75), starter: "sales = {\"a\": 10, \"b\": 40, \"c\": 25}\n# напечатайте сумму всех значений\n" },
+        summary: { points: ["Столбцы — категории, линия — порядок.", "Ось столбцов начинается с нуля.", "Лишний цвет без легенды ничего не кодирует."], tools: ["bar", "line", "max"] } }
+    ] },
+  { title: "Data Preparation", level: "Foundation", blurb: "Пропуски, train и test", about: "Модель ест чистую таблицу и честную проверку.",
+    lessons: [
+      { title: "Пропуски",
+        theory: { lead: "Модель не принимает NaN как обычное число. Сначала считают долю пропусков. Мало пропусков в числовом столбце — заполняют медианой, особенно если в данных есть выбросы.", paragraphs: ["Если пуста большая часть столбца, заполнение выдумает признак. Такой столбец чаще убирают, чем лечат."] },
+        code: { file: "missing.py", note: "nanmean игнорирует пропуски. where подставляет это значение только туда, где маска np.isnan истинна.", source: "import numpy as np\n\nx = np.array([1.0, np.nan, 3.0, np.nan])\nfill = np.nanmean(x)\ny = np.where(np.isnan(x), fill, x)\nprint(y)" },
+        lab: { file: "countnan.py", hint: "np.isnan(x).sum() считает пропуски.", check: near(2), starter: "import numpy as np\nx = np.array([1.0, np.nan, 3.0, np.nan])\n# сколько в массиве пропусков?\n" },
+        quiz: [
+          { q: "Чем заполнять числовой столбец с выбросами?", options: ["Средним", "Медианой", "Нулём всегда"], a: 1 },
+          { q: "Что делать с NaN перед обучением?", options: ["Не оставлять как есть", "Передавать модели напрямую", "Заменять на ответ y"], a: 0 },
+          { q: "Столбец, в котором пропуски — большинство, обычно…", options: ["Лучший признак", "Нужно заполнить нулями", "Бесполезен и его убирают"], a: 2 }
+        ],
+        challenge: { file: "filled.py", hint: "Заполните NaN через nanmean и напечатайте среднее уже полного массива. Округлите до двух знаков.", check: near(2), starter: "import numpy as np\nx = np.array([1.0, np.nan, 3.0, np.nan])\n# заполните пропуски средним остальных и напечатайте среднее\n" },
+        summary: { points: ["NaN в модель не отправляют.", "Медиана спокойнее среднего при выбросах.", "Столбец из пропусков не заполняют, его убирают."], tools: ["np.isnan", "np.nanmean", "np.where"] } },
+      { title: "Train и test",
+        theory: { lead: "Train учит. Test проверяет на данных, которых модель не видела. Обычный старт — около 80% на обучение и 20% на проверку.", paragraphs: ["random_state фиксирует случайное разбиение, чтобы результат повторялся. Утечка — это когда в признаки попал ответ или знание из test. Метрика тогда выглядит честной, но не является ей."] },
+        code: { file: "split.py", note: "Десять объектов и test_size=0.2 дают 8 строк в обучении и 2 в проверке. Одинаковый random_state повторит те же группы.", source: "import numpy as np\nfrom sklearn.model_selection import train_test_split\n\nX = np.arange(10).reshape(-1, 1)\ny = np.arange(10)\nXtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2, random_state=0)\nprint(len(Xtr), len(Xte))" },
+        lab: { file: "testlen.py", hint: "Длина Xte. Первая загрузка scikit-learn может занять минуту.", check: near(2), starter: "import numpy as np\nfrom sklearn.model_selection import train_test_split\nX = np.arange(10).reshape(-1, 1)\ny = np.arange(10)\nXtr, Xte, ytr, yte = train_test_split(\n    X, y, test_size=0.2, random_state=0)\n# напечатайте размер теста\n" },
+        quiz: [
+          { q: "Зачем нужна тестовая выборка?", options: ["Чтобы модель училась быстрее", "Чтобы проверить её на невидимых данных", "Чтобы увеличить датасет"], a: 1 },
+          { q: "Что делает random_state?", options: ["Фиксирует разбиение", "Удаляет пропуски", "Выбирает метрику"], a: 0 },
+          { q: "Что такое утечка?", options: ["Слишком маленький batch", "Пустой столбец", "В признаки попал ответ или знание из test"], a: 2 }
+        ],
+        challenge: { file: "trainlen.py", hint: "Напечатайте len(Xtr).", check: near(8), starter: "import numpy as np\nfrom sklearn.model_selection import train_test_split\nX = np.arange(10).reshape(-1, 1)\ny = np.arange(10)\nXtr, Xte, ytr, yte = train_test_split(\n    X, y, test_size=0.2, random_state=0)\n# напечатайте размер обучающей части\n" },
+        summary: { points: ["Test модель во время обучения не видит.", "random_state делает разбиение повторяемым.", "Утечка рисует высокую метрику заранее."], tools: ["train_test_split", "random_state"] } }
+    ] },
+  { title: "Machine Learning", level: "Intermediate", blurb: "Первая модель", about: "Признаки, ответы и проверка на test.",
+    lessons: [
+      { title: "Признаки и ответы",
+        theory: { lead: "X — матрица признаков, y — вектор правильных ответов. Обучение ищет функцию, которая по X приближает y.", paragraphs: ["Классификация предсказывает класс, регрессия — число. Классический iris: 150 цветков, 4 измерения, 3 вида. Число столбцов X здесь равно 4."] },
+        code: { file: "iris.py", note: "return_X_y=True сразу отдаёт матрицу и ответы. shape[1] — число признаков, множество y — число классов.", source: "from sklearn.datasets import load_iris\n\nX, y = load_iris(return_X_y=True)\nprint(X.shape)\nprint(len(set(y)))" },
+        lab: { file: "features.py", hint: "Число столбцов — X.shape[1].", check: near(4), starter: "from sklearn.datasets import load_iris\nX, y = load_iris(return_X_y=True)\n# напечатайте число признаков\n" },
+        quiz: [
+          { q: "Что такое y?", options: ["Матрица признаков", "Правильные ответы", "Размер теста"], a: 1 },
+          { q: "Что предсказывает классификация?", options: ["Класс", "Всегда число с дробью", "Форму массива"], a: 0 },
+          { q: "Сколько признаков у iris в этом треке?", options: ["4", "3", "150"], a: 0 }
+        ],
+        challenge: { file: "classes.py", hint: "Число уникальных значений y.", check: near(3), starter: "from sklearn.datasets import load_iris\nX, y = load_iris(return_X_y=True)\n# сколько классов в y?\n" },
+        summary: { points: ["X — признаки, y — ответы.", "Класс и число — разные задачи.", "Iris здесь: 150 объектов, 4 признака, 3 класса."], tools: ["load_iris", "X.shape", "set"] } },
+      { title: "Первая модель",
+        theory: { lead: "k ближайших соседей смотрит на ближайшие объекты обучающей выборки и повторяет их класс. fit учит, score проверяет.", paragraphs: ["Accuracy — доля верных ответов. Её считают на test. В этом уроке порог — 0.9. Соседей мало: три или пять, не пятьдесят."] },
+        code: { file: "knn.py", note: "Модель видит только Xtr и ytr. score получает Xte и yte. Строка Accuracy: нужна лаборатории, чтобы прочитать число.", source: "from sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\n\nX, y = load_iris(return_X_y=True)\nXtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, random_state=0)\nmodel = KNeighborsClassifier(n_neighbors=3)\nmodel.fit(Xtr, ytr)\nprint(\"Accuracy:\", round(float(model.score(Xte, yte)), 2))" },
+        lab: { file: "train.py", hint: "Добавьте model.fit(Xtr, ytr) и печать Accuracy. Первая загрузка scikit-learn долгая.", check: accuracy, starter: "from sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\n\nX, y = load_iris(return_X_y=True)\nXtr, Xte, ytr, yte = train_test_split(\n    X, y, test_size=0.3, random_state=0)\nmodel = KNeighborsClassifier(n_neighbors=3)\n# обучите модель и напечатайте: Accuracy: 0.97\n" },
+        quiz: [
+          { q: "На каких данных вызывают fit?", options: ["На обучающих", "На тестовых", "На всей выборке вместе с проверкой"], a: 0 },
+          { q: "Что показывает score на test?", options: ["Время обучения", "Долю верных на невидимых объектах", "Число признаков"], a: 1 },
+          { q: "На что смотрит kNN?", options: ["На глубину дерева", "На веса нейросети", "На ближайших соседей"], a: 2 }
+        ],
+        challenge: { file: "holdout.py", hint: "При test_size=0.3 из 150 объектов в тесте 45.", check: near(45), starter: "from sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nX, y = load_iris(return_X_y=True)\nXtr, Xte, ytr, yte = train_test_split(\n    X, y, test_size=0.3, random_state=0)\n# напечатайте число объектов в тесте\n" },
+        summary: { points: ["fit видит только train.", "Метрику читают на test.", "kNN голосует ближайшими объектами."], tools: ["KNeighborsClassifier", "fit", "score"] } }
+    ] },
+  { title: "Advanced ML", level: "Intermediate", blurb: "Ошибки и метрики", about: "Высокий score на train ещё не значит, что модель работает.",
+    lessons: [
+      { title: "Переобучение",
+        theory: { lead: "Модель переобучилась, если на train почти нет ошибок, а на test их много. Она запомнила примеры вместо правила.", paragraphs: ["Разрыв лечат более простой моделью, большим числом данных и честным test. Регуляризация делает то же самое: не даёт весам запомнить шум."] },
+        code: { file: "gap.py", note: "Разрыв 0.37 между 0.99 и 0.62 — повод не верить обучающей точности. В карточку модели попадает test.", source: "train_acc = 0.99\ntest_acc = 0.62\ngap = round(train_acc - test_acc, 2)\nprint(gap)\nprint(\"overfit\" if gap > 0.2 else \"ok\")" },
+        lab: { file: "gaplab.py", hint: "Вычтите test из train и округлите round(..., 2).", check: near(0.37, 0.006), starter: "train_acc = 0.99\ntest_acc = 0.62\n# напечатайте разрыв, два знака после запятой\n" },
+        quiz: [
+          { q: "Какой след у переобучения?", options: ["Train высокий, test заметно ниже", "Train и test одинаково низкие", "Test выше train в несколько раз"], a: 0 },
+          { q: "Разрыв 0.99 и 0.62 — это…", options: ["Идеальная модель", "Переобучение", "Слишком большой test"], a: 1 },
+          { q: "Что помогает уменьшить разрыв?", options: ["Учить на test", "Прятать метрику", "Больше данных, проще модель, честный test"], a: 2 }
+        ],
+        challenge: { file: "verdict.py", hint: "Если разрыв больше 0.2, напечатайте слово overfit.", check: isText("overfit"), starter: "train_acc = 0.99\ntest_acc = 0.62\n# напечатайте overfit или ok\n" },
+        summary: { points: ["Смотрят на разрыв train и test.", "Память примеров — не правило.", "В отчёт идёт тестовая метрика."], tools: ["train/test gap", "regularization"] } },
+      { title: "Метрики",
+        theory: { lead: "Accuracy врёт на редком классе: модель, которая всегда говорит «нет», выглядит точной, если «да» почти не бывает.", paragraphs: ["Precision — насколько можно верить срабатыванию: верные среди всех тревог. Recall — какую долю нужных объектов модель нашла. При дисбалансе смотрят на обе."] },
+        code: { file: "metrics.py", note: "tp — верные срабатывания, fp — ложные тревоги, fn — пропуски. Precision и recall отвечают на разные вопросы.", source: "tp, fp, fn = 8, 2, 2\nprecision = tp / (tp + fp)\nrecall = tp / (tp + fn)\nprint(round(precision, 2))\nprint(round(recall, 2))" },
+        lab: { file: "precision.py", hint: "precision = tp / (tp + fp). Округлите до двух знаков.", check: near(0.8, 0.006), starter: "tp, fp = 8, 2\n# напечатайте precision, два знака\n" },
+        quiz: [
+          { q: "Почему accuracy опасна на редком классе?", options: ["Модель «всегда нет» выглядит точной", "Она не считается на test", "Она больше единицы"], a: 0 },
+          { q: "Что такое precision?", options: ["Доля найденных среди всех нужных", "Доля верных среди срабатываний", "Разрыв train и test"], a: 1 },
+          { q: "Что такое recall?", options: ["Число признаков", "Время ответа", "Какую долю нужных объектов нашли"], a: 2 }
+        ],
+        challenge: { file: "recall.py", hint: "recall = tp / (tp + fn).", check: near(0.8, 0.006), starter: "tp, fn = 8, 2\n# напечатайте recall, два знака\n" },
+        summary: { points: ["Accuracy скрывает редкий класс.", "Precision — доверие к тревоге.", "Recall — полнота поиска."], tools: ["precision", "recall", "accuracy"] } }
+    ] },
+  { title: "Deep Learning", level: "Advanced", blurb: "Нейрон и слои", about: "Сеть — стопка простых функций с обучаемыми весами.",
+    lessons: [
+      { title: "Нейрон",
+        theory: { lead: "Один нейрон считает взвешенную сумму входа и смещения: z = w·x + b. Дальше активация решает, пропускать ли сигнал.", paragraphs: ["ReLU оставляет положительные значения и обнуляет остальные. Веса w и смещение b — то, что обучение будет двигать."] },
+        code: { file: "neuron.py", note: "Скалярное произведение w @ x складывает попарные произведения. Плюс смещение 0.1 даёт z = 0.4.", source: "import numpy as np\n\nx = np.array([1.0, 0.5])\nw = np.array([0.4, -0.2])\nb = 0.1\nz = float(w @ x + b)\nprint(round(z, 2))" },
+        lab: { file: "forward.py", hint: "z = w @ x + b. Округлите до двух знаков.", check: near(0.4, 0.006), starter: "import numpy as np\nx = np.array([1.0, 0.5])\nw = np.array([0.4, -0.2])\nb = 0.1\n# напечатайте z, два знака\n" },
+        quiz: [
+          { q: "Чему равен вход активации?", options: ["z = w·x + b", "z = x / w", "z = b − x"], a: 0 },
+          { q: "Чему равен ReLU(−3)?", options: ["−3", "0", "3"], a: 1 },
+          { q: "Что в нейроне обучается?", options: ["Веса и смещение", "Форма входного массива", "Порядок строк в таблице"], a: 0 }
+        ],
+        challenge: { file: "relu.py", hint: "np.maximum(z, 0) обнуляет отрицательные. Потом сумма.", check: near(2), starter: "import numpy as np\nz = np.array([-0.5, 1.5, -2.0, 0.5])\n# сумма после ReLU\n" },
+        summary: { points: ["Нейрон — скалярное произведение и смещение.", "ReLU пропускает только положительную часть.", "Учатся веса, а не форма входа."], tools: ["dot", "bias", "ReLU"] } },
+      { title: "Слои",
+        theory: { lead: "Слой — много нейронов с одним и тем же входом. Сеть — слои друг за другом. Обучение сдвигает веса против градиента функции потерь.", paragraphs: ["Эпоха — полный проход по обучающей выборке. Одна эпоха ничего не доказывает: смотрят, падает ли потеря и что происходит на test."] },
+        code: { file: "layer.py", note: "W @ x считает сразу оба нейрона. Смещение прибавляется покомпонентно, ReLU режет отрицательные, которых здесь нет.", source: "import numpy as np\n\nx = np.array([1.0, 0.0])\nW = np.array([[0.5, -0.5],\n              [0.2,  0.2]])\nb = np.array([0.0, 0.1])\nh = np.maximum(W @ x + b, 0)\nprint(round(float(h.sum()), 2))" },
+        lab: { file: "hidden.py", hint: "Повторите прямой проход и напечатайте сумму h с двумя знаками. Получится 0.8.", check: near(0.8, 0.006), starter: "import numpy as np\nx = np.array([1.0, 0.0])\nW = np.array([[0.5, -0.5],\n              [0.2,  0.2]])\nb = np.array([0.0, 0.1])\n# h = ReLU(W @ x + b); напечатайте сумму h\n" },
+        quiz: [
+          { q: "Что такое эпоха?", options: ["Полный проход по обучающей выборке", "Один вес сети", "Размер картинки"], a: 0 },
+          { q: "Чем слой отличается от одного нейрона?", options: ["В нём нет весов", "В нём несколько нейронов на общем входе", "Он не использует активацию"], a: 1 },
+          { q: "Зачем градиент?", options: ["Чтобы увеличить тестовую выборку", "Чтобы нарисовать гистограмму", "Чтобы понять, как сдвинуть веса и уменьшить потерю"], a: 2 }
+        ],
+        challenge: { file: "alive.py", hint: "Сколько компонентов h строго больше нуля.", check: near(2), starter: "import numpy as np\nx = np.array([1.0, 0.0])\nW = np.array([[0.5, -0.5],\n              [0.2,  0.2]])\nb = np.array([0.0, 0.1])\nh = np.maximum(W @ x + b, 0)\n# сколько активаций строго больше нуля?\n" },
+        summary: { points: ["Слой считает много нейронов сразу.", "Сеть — последовательность слоёв.", "Эпоха — полный круг по train."], tools: ["matrix multiply", "epoch", "loss"] } }
+    ] },
+  { title: "Computer Vision", level: "Advanced", blurb: "Кадр и свёртка", about: "Картинка для сети — массив чисел.",
+    lessons: [
+      { title: "Кадр как тензор",
+        theory: { lead: "Серый кадр — матрица высоты на ширину. Цветной RGB добавляет третью ось каналов: (H, W, 3).", paragraphs: ["Пиксели часто лежат в диапазоне 0…255. Перед сетью их делят на 255, чтобы все входы жили в одном масштабе. Ниже кадр 8×8: белый квадрат 3×3 на чёрном поле."], pixels: true },
+        code: { file: "image.py", note: "Срез [2:5, 3:6] ставит единицы в девять пикселей. Сумма массива равна числу белых клеток, потому что фон нулевой.", source: "import numpy as np\n\nimg = np.zeros((8, 8))\nimg[2:5, 3:6] = 1\nprint(int(img.sum()))\nprint(img.shape)" },
+        lab: { file: "pixels.py", hint: "Сумма массива из нулей и единиц равна числу единиц.", check: near(9), starter: "import numpy as np\nimg = np.zeros((8, 8))\nimg[2:5, 3:6] = 1\n# сколько пикселей включено?\n" },
+        quiz: [
+          { q: "Какая форма у серого кадра 8×8?", options: ["(8, 8)", "(8, 8, 3)", "(64, 1, 1)"], a: 0 },
+          { q: "Куда девается цвет RGB?", options: ["В отдельный файл", "В третью ось формы (H, W, 3)", "В имя изображения"], a: 1 },
+          { q: "Зачем делить пиксели на 255?", options: ["Чтобы стереть кадр", "Чтобы увеличить разрешение", "Чтобы привести значения к одному масштабу"], a: 2 }
+        ],
+        challenge: { file: "brightness.py", hint: "Среднее кадра: img.mean(). Округлите до двух знаков.", check: near(0.14, 0.006), starter: "import numpy as np\nimg = np.zeros((8, 8))\nimg[2:5, 3:6] = 1\n# средняя яркость, два знака\n" },
+        summary: { points: ["Кадр — массив, не файл.", "Цвет живёт отдельной осью.", "Масштаб пикселей выравнивают до сети."], tools: ["ndarray", "shape", "slicing"] } },
+      { title: "Свёртка",
+        theory: { lead: "Свёртка ведёт маленькое ядро по кадру и ищет локальный узор: край, угол, повтор текстуры. Одни и те же веса ядра применяются ко всему изображению.", paragraphs: ["Пулинг после свёртки уменьшает карту. Сеть остаётся чувствительной к узору и менее привязанной к точному пикселю."] },
+        code: { file: "conv.py", note: "Ядро [1, −1] отвечает на перепад. Сумма модулей ответов равна 2: сигнал вспыхнул на двух границах пятна.", source: "import numpy as np\n\nrow = np.array([0, 0, 1, 1, 0], dtype=float)\nk = np.array([1.0, -1.0])\nout = np.array([row[i] * k[0] + row[i + 1] * k[1] for i in range(4)])\nprint(int(np.abs(out).sum()))" },
+        lab: { file: "edge.py", hint: "Посчитайте четыре соседние разности и сложите их модули.", check: near(2), starter: "import numpy as np\nrow = np.array([0., 0., 1., 1., 0.])\n# ядро [1, -1], четыре позиции\n# напечатайте сумму модулей ответов\n" },
+        quiz: [
+          { q: "Что ищет свёртка?", options: ["Локальный узор", "Среднее всей таблицы", "Пропуски в столбце"], a: 0 },
+          { q: "Как ядро использует веса?", options: ["Новые веса на каждом пикселе", "Одни и те же веса на всём кадре", "Веса берутся из подписи класса"], a: 1 },
+          { q: "Зачем пулинг?", options: ["Увеличить кадр до исходного файла", "Раскрасить каналы", "Уменьшить карту признаков"], a: 2 }
+        ],
+        challenge: { file: "width.py", hint: "У ряда длины 5 и ядра длины 2 остаётся 4 положения.", check: near(4), starter: "row = [0, 0, 1, 1, 0]\nkernel = [1, -1]\n# сколько позиций у такого ядра?\n" },
+        summary: { points: ["Ядро ищет локальный узор.", "Веса ядра общие для всего кадра.", "Пулинг сжимает карту."], tools: ["convolution", "kernel", "pooling"] } }
+    ] },
+  { title: "NLP", level: "Advanced", blurb: "Слова и векторы", about: "Текст становится числами, иначе модели не на чем учиться.",
+    lessons: [
+      { title: "Мешок слов",
+        theory: { lead: "Модель не видит смысл букв, пока текст не превращён в числа. Мешок слов считает, сколько раз встретилось каждое слово, и выбрасывает порядок.", paragraphs: ["Словарь — список известных слов. Новое слово, которого нет в словаре, в такой схеме некуда положить. Это потолок метода, не ошибка печати."] },
+        code: { file: "bow.py", note: "split режет фразу по пробелам. set убирает повтор, count возвращает частоту одного слова.", source: "words = \"модель учит модель\".split()\nprint(len(set(words)))\nprint(words.count(\"модель\"))" },
+        lab: { file: "vocab.py", hint: "Число уникальных слов — len(set(words)).", check: near(2), starter: "words = \"модель учит модель\".split()\n# сколько разных слов?\n" },
+        quiz: [
+          { q: "Что хранит мешок слов?", options: ["Сколько раз встретилось слово", "Порядок слов в предложении", "Картинку текста"], a: 0 },
+          { q: "Что мешок слов теряет?", options: ["Словарь", "Порядок слов", "Пробелы на диске"], a: 1 },
+          { q: "Чем является словарь в этой схеме?", options: ["Ответом y", "Тестовой выборкой", "Списком известных слов"], a: 2 }
+        ],
+        challenge: { file: "freq.py", hint: "Список умеет count.", check: near(2), starter: "words = \"модель учит модель\".split()\n# сколько раз встретилось слово «модель»?\n" },
+        summary: { points: ["Текст для модели — числа.", "Мешок слов считает частоты.", "Порядок слов эта схема не помнит."], tools: ["split", "set", "count"] } },
+      { title: "Эмбеддинги",
+        theory: { lead: "Эмбеддинг — вектор слова. Обучение ставит близкие по употреблению слова рядом в этой геометрии. Близость измеряют косинусом.", paragraphs: ["Предложение можно грубо представить средним векторов его слов. Это уже не мешок частот: у слова появляется направление, а не только счётчик."] },
+        code: { file: "embed.py", note: "Косинус 1 — векторы смотрят в одну сторону, 0 — они ортогональны. «cat» и «dog» здесь близки, «cat» и «code» — нет.", source: "import numpy as np\n\ncat = np.array([1.0, 0.0])\ndog = np.array([0.8, 0.2])\ncode = np.array([0.0, 1.0])\n\ndef cos(a, b):\n    return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))\n\nprint(round(cos(cat, dog), 2))" },
+        lab: { file: "cosine.py", hint: "Формула косинуса есть в разборе. Округлите до двух знаков.", check: near(0.97, 0.006), starter: "import numpy as np\ncat = np.array([1.0, 0.0])\ndog = np.array([0.8, 0.2])\n\ndef cos(a, b):\n    return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))\n\n# косинус cat и dog, два знака\n" },
+        quiz: [
+          { q: "Что такое эмбеддинг слова?", options: ["Вектор", "Одно целое число-счётчик", "Строка в DataFrame"], a: 0 },
+          { q: "О чём говорит высокий косинус двух векторов в этой модели?", options: ["Слова редко встречаются", "Направления близки", "У слов одинаковая длина в буквах"], a: 1 },
+          { q: "Как из слов собрать вектор предложения самым простым способом?", options: ["Взять первое слово", "Отсортировать буквы", "Усреднить векторы слов"], a: 2 }
+        ],
+        challenge: { file: "orthogonal.py", hint: "Тот же cos для cat и code.", check: near(0, 0.006), starter: "import numpy as np\ncat = np.array([1.0, 0.0])\ncode = np.array([0.0, 1.0])\n\ndef cos(a, b):\n    return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))\n\n# косинус cat и code, два знака\n" },
+        summary: { points: ["Слово можно представить вектором.", "Косинус измеряет близость направлений.", "Предложение начинают со среднего векторов."], tools: ["embedding", "cosine", "norm"] } }
+    ] },
+  { title: "AI Engineering", level: "Advanced", blurb: "Карточка модели и выпуск", about: "Ноутбук с метрикой ещё не продукт.",
+    lessons: [
+      { title: "Карточка модели",
+        theory: { lead: "Перед тем как модель куда-то девать, фиксируют паспорт: задачу, данные, метрику и ограничения. Без этого число 0.97 не к чему приложить.", paragraphs: ["Метрика в паспорте посчитана на test. Рядом пишут, чего модель не умеет: другой домен, другой язык, пустой вход."] },
+        code: { file: "card.py", note: "Словарь — нормальный паспорт для урока. В продукте это тот же набор полей, только в файле рядом с моделью.", source: "card = {\"name\": \"iris-knn\", \"metric\": 0.97, \"data\": \"iris\"}\nprint(card[\"name\"])\nprint(card[\"metric\"])" },
+        lab: { file: "metric.py", hint: "Достаньте поле metric.", check: near(0.97, 0.006), starter: "card = {\"name\": \"iris-knn\", \"metric\": 0.97, \"data\": \"iris\"}\n# напечатайте метрику\n" },
+        quiz: [
+          { q: "Зачем карточка модели?", options: ["Зафиксировать задачу, данные, метрику и ограничения", "Заменить тестовую выборку", "Увеличить accuracy"], a: 0 },
+          { q: "Ноутбук с высоким score — это…", options: ["Уже продукт", "Ещё не продукт", "Сертификат"], a: 1 },
+          { q: "Откуда берётся метрика в паспорте?", options: ["Из train, чтобы была выше", "Из названия файла", "Из test"], a: 2 }
+        ],
+        challenge: { file: "name.py", hint: "Поле name.", check: isText("iris-knn"), starter: "card = {\"name\": \"iris-knn\", \"metric\": 0.97, \"data\": \"iris\"}\n# напечатайте имя модели\n" },
+        summary: { points: ["Паспорт говорит, что это за модель.", "Метрика без данных и задачи пустая.", "Ограничения пишут явно."], tools: ["model card", "test metric"] } },
+      { title: "Порог выпуска",
+        theory: { lead: "Выпуск — решение, а не чувство. Есть порог метрики, есть поведение на плохом входе, есть время ответа. Ниже порога модель не едет дальше.", paragraphs: ["Сертификат этого трека собирает тот же смысл: данные подготовлены, модель проверена, метрика понятна, ограничения названы."] },
+        code: { file: "ship.py", note: "Порог сравнивают с тестовой метрикой. ship — можно нести дальше, hold — нельзя. Слова короткие специально, чтобы решение было однозначным.", source: "metric = 0.97\nthreshold = 0.9\nprint(\"ship\" if metric >= threshold else \"hold\")" },
+        lab: { file: "decide.py", hint: "Сравните metric с 0.9 и напечатайте ship или hold.", check: isText("ship"), starter: "metric = 0.97\nthreshold = 0.9\n# напечатайте ship или hold\n" },
+        quiz: [
+          { q: "Что смотрят перед выпуском в первую очередь?", options: ["Тестовую метрику и порог", "Красоту ноутбука", "Число комментариев в коде"], a: 0 },
+          { q: "Метрика ниже порога. Решение?", options: ["ship", "hold", "Удалить test"], a: 1 },
+          { q: "Что собирает финал трека?", options: ["Данные, модель, метрику и честные ограничения", "Только логотип", "Только обучающую точность"], a: 0 }
+        ],
+        challenge: { file: "hold.py", hint: "0.81 ниже 0.9.", check: isText("hold"), starter: "metric = 0.81\nthreshold = 0.9\n# напечатайте ship или hold\n" },
+        summary: { points: ["Выпуск сравнивают с порогом.", "Ниже порога — hold.", "Продукт описывают так же честно, как метрику."], tools: ["threshold", "ship / hold"] } }
+    ] }
+];
+
+const DATASETS = [
+  ["Числа", "5 × 1", "NumPy", 0, "Короткий вектор для среднего, суммы и маски."],
+  ["Города", "3 × 2", "Pandas", 1, "Три строки: город и возраст."],
+  ["Выборка", "5 чисел", "Визуализация", 2, "Центр и разброс, которые читают с графика."],
+  ["С пропусками", "4 числа", "Подготовка", 3, "Два значения и два пропуска."],
+  ["Iris", "150 × 4", "Machine Learning", 4, "Четыре измерения трёх видов ириса."],
+  ["Разрыв метрик", "train / test", "Advanced ML", 5, "Пара точностей, на которой видно переобучение."],
+  ["Веса нейрона", "2 веса", "Deep Learning", 6, "Фиксированные веса для ручного прямого прохода."],
+  ["Кадр 8×8", "64 пикселя", "Computer Vision", 7, "Чёрное поле и белый квадрат 3×3."],
+  ["Фраза", "3 слова", "NLP", 8, "Повтор слова для словаря и частоты."],
+  ["Паспорт модели", "3 поля", "AI Engineering", 9, "Имя, метрика и набор данных."]
+];
+const PROJECTS = [
+  [0, "Статистики вектора", "Среднее, размер и отбор маской без цикла."],
+  [1, "Профиль таблицы", "Строки, срез по городу, возраст."],
+  [2, "Обзор распределения", "Медиана, размах и сравнение категорий."],
+  [3, "Чистый датасет", "Пропуски заполнены, train отделён от test."],
+  [4, "Классификатор", "kNN на iris с проверкой на test."],
+  [5, "Разбор метрик", "Разрыв train/test, precision и recall."],
+  [6, "Сеть на NumPy", "Нейрон и слой, посчитанные руками."],
+  [7, "Тензор кадра", "Пиксели, яркость и ответ ядра."],
+  [8, "Вектор текста", "Словарь частот и косинус слов."],
+  [9, "Паспорт и порог", "Карточка модели и решение ship или hold."]
+];
+const BADGES = [
+  { id: "first", t: "Первый шаг", d: "Закрыта первая часть урока.", test: () => Object.keys(S.done).length >= 1 },
+  { id: "streak", t: "Серия", d: "Три дня подряд с хотя бы одной частью.", test: () => S.streak >= 3 },
+  { id: "found", t: "Foundation", d: "Модули 1–4 закрыты.", test: () => [0, 1, 2, 3].every(moduleDone) },
+  { id: "model", t: "Модель", d: "Пройден модуль Machine Learning.", test: () => moduleDone(4) },
+  { id: "net", t: "Нейросеть", d: "Пройден модуль Deep Learning.", test: () => moduleDone(6) },
+  { id: "track", t: "Трек", d: "Закрыты все десять модулей.", test: () => MODS.every((_, i) => moduleDone(i)) }
+];
+
+let S = { done: {}, xp: 0, streak: 0, last: "", badges: [] };
+try {
+  const saved = JSON.parse(localStorage.getItem("tensoria-os") || "null");
+  if (saved && typeof saved === "object") S = Object.assign(S, saved);
+  if (!S.done || typeof S.done !== "object" || Array.isArray(S.done)) S.done = {};
+  if (!Array.isArray(S.badges)) S.badges = [];
+  S.xp = Number(S.xp) || 0;
+  S.streak = Number(S.streak) || 0;
+} catch (e) { /* оставляем пустой прогресс */ }
+function save() { try { localStorage.setItem("tensoria-os", JSON.stringify(S)); } catch (e) {} }
+
+const state = { view: "program", mod: 0, lesson: 0, part: 0 };
+let quizStep = 0;
+let activeCheck = null;
+let activeStarter = "";
+let hydrate = null;
+let inside = false;
+let toastTimer = 0;
+let raf = 0;
+const timers = [];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const $ = (id) => document.getElementById(id);
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function key(mi, li, pi) { return mi + "-" + li + "-" + pi; }
+function isDone(mi, li, pi) { return !!S.done[key(mi, li, pi)]; }
+function lessonDone(mi, li) { return PARTS.every((_, pi) => isDone(mi, li, pi)); }
+function moduleDone(mi) { return MODS[mi].lessons.every((_, li) => lessonDone(mi, li)); }
+function partCount(mi) {
+  let done = 0, total = 0;
+  MODS[mi].lessons.forEach((_, li) => PARTS.forEach((_, pi) => { total++; if (isDone(mi, li, pi)) done++; }));
+  return { done, total };
+}
+function allParts() {
+  let done = 0, total = 0;
+  MODS.forEach((_, mi) => { const c = partCount(mi); done += c.done; total += c.total; });
+  return { done, total };
+}
+function bandOf(i) { return i < 4 ? "Foundation" : i < 6 ? "Intermediate" : "Advanced"; }
+function level() { return Math.min(10, Math.floor(S.xp / 180) + 1); }
+function pad(n) { return String(n).padStart(2, "0"); }
+function plural(n, one, few, many) {
+  const a = n % 10, b = n % 100;
+  if (a === 1 && b !== 11) return one;
+  if (a >= 2 && a <= 4 && (b < 10 || b >= 20)) return few;
+  return many;
+}
+
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("on"), 2400);
+}
+function touchStreak() {
+  const today = new Date().toISOString().slice(0, 10);
+  const yest = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  if (S.last !== today) {
+    S.streak = S.last === yest ? S.streak + 1 : 1;
+    S.last = today;
+  }
+}
+function award() {
+  let fresh = "";
+  BADGES.forEach((b) => {
+    if (!S.badges.includes(b.id) && b.test()) { S.badges.push(b.id); fresh = b.t; }
+  });
+  return fresh;
+}
+function completePart(xp) {
+  const k = key(state.mod, state.lesson, state.part);
+  if (S.done[k]) return false;
+  S.done[k] = 1;
+  S.xp += xp;
+  touchStreak();
+  const badge = award();
+  save();
+  toast(badge ? badge + "  ·  +" + xp + " XP" : "+" + xp + " XP");
+  return true;
+}
+function advance() {
+  if (state.part < 5) { state.part++; quizStep = 0; render(); return; }
+  const lessons = MODS[state.mod].lessons;
+  if (state.lesson < lessons.length - 1) { state.lesson++; state.part = 0; quizStep = 0; render(); return; }
+  state.view = "module";
+  render();
+}
+function openLesson(mi, li) {
+  state.view = "lesson"; state.mod = mi; state.lesson = li;
+  const first = PARTS.findIndex((_, pi) => !isDone(mi, li, pi));
+  state.part = first === -1 ? 0 : first;
+  quizStep = 0;
+  render();
+}
+
+function head(eye, title, lede) {
+  return `<p class="eyebrow">${esc(eye)}</p><h1 class="page" id="viewTitle" tabindex="-1">${esc(title)}</h1>${lede ? `<p class="lede">${esc(lede)}</p>` : ""}`;
+}
+function meter(pct) { return `<i class="meter" aria-hidden="true"><b style="width:${Math.max(0, Math.min(100, pct))}%"></b></i>`; }
+function systemCard() {
+  return `<div class="system"><div class="kicker"><span>Tensoria</span><em>структура</em></div>` +
+    PARTS.map((p, i) => `<div class="stepn"><i>${i + 1}</i><div><b>${esc(p.name)}</b><span>${esc(p.text)}</span></div></div>`).join("") +
+    `</div>`;
+}
+function signalCard() {
+  return `<div class="signal"><svg class="loss" viewBox="0 0 240 120" aria-hidden="true">
+    <g class="netfig" fill="none">
+      <line x1="28" y1="24" x2="78" y2="40"/><line x1="28" y1="60" x2="78" y2="40"/><line x1="28" y1="96" x2="78" y2="40"/>
+      <line x1="28" y1="24" x2="78" y2="80"/><line x1="28" y1="60" x2="78" y2="80"/><line x1="28" y1="96" x2="78" y2="80"/>
+      <line x1="78" y1="40" x2="132" y2="60"/><line x1="78" y1="80" x2="132" y2="60"/>
+      <circle cx="28" cy="24" r="4"/><circle cx="28" cy="60" r="4"/><circle cx="28" cy="96" r="4"/>
+      <circle cx="78" cy="40" r="4.5"/><circle cx="78" cy="80" r="4.5"/><circle cx="132" cy="60" r="5"/>
+    </g>
+    <path d="M150 96 C170 94 178 70 190 62 S214 28 232 22" fill="none" stroke="#f0c674" stroke-width="2"/>
+    <path d="M150 88 C168 86 176 78 190 74 S214 66 232 62" fill="none" stroke="#7ee7ff" stroke-width="2"/>
+  </svg><div><p class="eyebrow">Сигнал</p><p>Слева вход, дальше веса и активация. Жёлтая кривая — ошибка на train, голубая — на test. Учиться здесь значит провести сигнал до честного ответа.</p></div></div>`;
+}
+function figureHTML(i) {
+  const figs = [
+    `<div class="fig"><div class="matrix"><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b></div><p class="cap">shape (2, 3) — две строки и три столбца</p></div>`,
+    `<div class="fig" data-fig="mask"><div class="cells" data-cells></div><div class="sliders"><label>порог <input type="range" min="0" max="9" step="1" value="4"><b data-n>4</b></label></div><p class="cap" data-cap></p></div>`,
+    `<div class="fig"><div class="chips"><span>Москва <em>24</em></span><span>Казань <em>31</em></span><span>Москва <em>29</em></span></div><p class="cap">3 строки · столбец age · среднее 28</p></div>`,
+    `<div class="fig"><div class="chips"><span>Москва <em>24</em></span><span style="opacity:.35">Казань <em>31</em></span><span>Москва <em>29</em></span></div><p class="cap">фильтр city == «Москва» оставляет две строки</p></div>`,
+    `<div class="fig"><svg class="plane" viewBox="0 0 260 90"><line x1="16" y1="70" x2="244" y2="70" stroke="#445" /><circle cx="40" cy="58" r="5" fill="#7ee7ff"/><circle cx="78" cy="58" r="5" fill="#7ee7ff"/><circle cx="116" cy="58" r="5" fill="#7ee7ff"/><circle cx="154" cy="46" r="5" fill="#7ee7ff"/><circle cx="230" cy="22" r="5" fill="#f0c674"/><line x1="116" y1="16" x2="116" y2="78" stroke="#f0c674" stroke-dasharray="3 3"/></svg><p class="cap">точки 1, 2, 2, 3, 8 · жёлтая линия — медиана</p></div>`,
+    barsHTML([["a", 10], ["b", 40], ["c", 25]]) + `<p class="cap" style="margin-top:8px">ось столбцов от нуля, иначе разница врёт</p>`,
+    `<div class="fig"><div class="cells" style="grid-template-columns:repeat(4,46px)"><b>1</b><b style="color:#f0c674">NaN</b><b>3</b><b style="color:#f0c674">NaN</b></div><p class="cap">два пропуска · медиана остальных равна 2</p></div>`,
+    `<div class="fig"><div class="split">${"<i></i>".repeat(8)}${"<i class=\"test\"></i>".repeat(2)}</div><p class="cap">8 голубых — train, 2 жёлтых — test</p></div>`,
+    `<div class="fig"><svg class="plane" viewBox="0 0 260 80"><text x="0" y="14" fill="#9aa3b2" font-size="11">sepal</text><rect x="48" y="4" width="150" height="10" rx="5" fill="#7ee7ff"/><text x="0" y="34" fill="#9aa3b2" font-size="11">sepal</text><rect x="48" y="24" width="70" height="10" rx="5" fill="#7ee7ff"/><text x="0" y="54" fill="#9aa3b2" font-size="11">petal</text><rect x="48" y="44" width="110" height="10" rx="5" fill="#f0c674"/><text x="0" y="74" fill="#9aa3b2" font-size="11">petal</text><rect x="48" y="64" width="40" height="10" rx="5" fill="#f0c674"/></svg><p class="cap">iris: 4 признака, X.shape[1] = 4</p></div>`,
+    `<div class="fig"><svg class="plane" viewBox="0 0 220 120"><circle cx="40" cy="80" r="6" fill="#7ee7ff"/><circle cx="70" cy="50" r="6" fill="#7ee7ff"/><circle cx="54" cy="66" r="7" fill="none" stroke="#fff"/><circle cx="150" cy="40" r="6" fill="#f0c674"/><circle cx="170" cy="70" r="6" fill="#f0c674"/><line x1="54" y1="66" x2="40" y2="80" stroke="#7ee7ff"/><line x1="54" y1="66" x2="70" y2="50" stroke="#7ee7ff"/></svg><p class="cap">белый кружок смотрит на ближайших соседей своего класса</p></div>`,
+    `<div class="fig"><svg class="plane" viewBox="0 0 260 100"><path d="M16 20 H244" fill="none" stroke="#f0c674" stroke-width="2"/><path d="M16 24 C80 28 120 70 244 78" fill="none" stroke="#7ee7ff" stroke-width="2"/></svg><p class="cap">жёлтый train почти идеален, голубой test проседает — это переобучение</p></div>`,
+    `<div class="fig"><div class="chips"><span>верные тревоги <em>8</em></span><span>ложные <em>2</em></span><span>пропуски <em>2</em></span></div><p class="cap">precision 0.80 · recall 0.80</p></div>`,
+    `<div class="fig" data-fig="neuron"><svg class="plane" viewBox="0 0 260 70"><circle cx="30" cy="20" r="8" fill="#7ee7ff"/><circle cx="30" cy="52" r="8" fill="#7ee7ff"/><circle cx="150" cy="36" r="14" fill="none" stroke="#fff" stroke-width="1.5"/><line x1="38" y1="20" x2="136" y2="32" stroke="#7ee7ff"/><line x1="38" y1="52" x2="136" y2="40" stroke="#7ee7ff"/><text x="172" y="40" fill="#f4f6f8" font-size="13" data-z>z</text></svg><div class="sliders"><label>x1 <input data-k="x1" type="range" min="0" max="2" step="0.1" value="1"><b>1</b></label><label>x2 <input data-k="x2" type="range" min="0" max="2" step="0.1" value="0.5"><b>0.5</b></label><label>w1 <input data-k="w1" type="range" min="-1" max="1" step="0.1" value="0.4"><b>0.4</b></label><label>w2 <input data-k="w2" type="range" min="-1" max="1" step="0.1" value="-0.2"><b>-0.2</b></label></div><p class="cap" data-cap>z = w·x + b, b = 0.1</p></div>`,
+    `<div class="fig"><svg class="plane netfig" viewBox="0 0 220 110"><line x1="30" y1="20" x2="110" y2="36"/><line x1="30" y1="55" x2="110" y2="36"/><line x1="30" y1="90" x2="110" y2="36"/><line x1="30" y1="20" x2="110" y2="74"/><line x1="30" y1="55" x2="110" y2="74"/><line x1="30" y1="90" x2="110" y2="74"/><line x1="110" y1="36" x2="190" y2="55"/><line x1="110" y1="74" x2="190" y2="55"/><circle cx="30" cy="20" r="5"/><circle cx="30" cy="55" r="5"/><circle cx="30" cy="90" r="5"/><circle cx="110" cy="36" r="6"/><circle cx="110" cy="74" r="6"/><circle cx="190" cy="55" r="6"/></svg><p class="cap">сигнал проходит слой за слоем. Одна эпоха — полный круг по train</p></div>`,
+    `<div class="fig">${pixelsHTML()}<p class="cap">кадр 8×8, внутри квадрат 3×3. Сумма единиц = 9</p></div>`,
+    `<div class="fig"><div class="conv"><b>0</b><b>0</b><b class="hot">1</b><b class="hot">1</b><b>0</b><i class="win"></i></div><p class="cap">жёлтое окно — ядро [1, −1]. Оно едет по ряду и ищет перепад</p></div>`,
+    `<div class="fig"><div class="chips"><span>модель <em>×2</em></span><span>учит <em>×1</em></span></div><p class="cap">мешок слов помнит частоты и забывает порядок</p></div>`,
+    `<div class="fig"><svg class="plane" viewBox="0 0 220 140"><line x1="20" y1="120" x2="200" y2="120" stroke="#334"/><line x1="20" y1="120" x2="20" y2="16" stroke="#334"/><circle cx="150" cy="40" r="6" fill="#7ee7ff"/><circle cx="168" cy="52" r="6" fill="#7ee7ff"/><circle cx="48" cy="100" r="6" fill="#f0c674"/><text x="158" y="32" fill="#d5dbe3" font-size="11">cat</text><text x="176" y="64" fill="#d5dbe3" font-size="11">dog</text><text x="56" y="104" fill="#d5dbe3" font-size="11">code</text></svg><p class="cap">близкие векторы стоят рядом. cat и dog ближе, чем cat и code</p></div>`,
+    `<div class="fig"><div class="chips"><span>name <em>iris-knn</em></span><span>metric <em>0.97</em></span><span>data <em>iris</em></span></div><p class="cap">паспорт: задача уже в имени, метрика снята с test</p></div>`,
+    `<div class="fig"><svg class="plane" viewBox="0 0 260 46"><rect x="10" y="16" width="240" height="8" rx="4" fill="#1c2430"/><rect x="10" y="16" width="210" height="8" rx="4" fill="#7ee7ff"/><line x1="196" y1="8" x2="196" y2="36" stroke="#f0c674" stroke-width="2"/></svg><p class="cap">голубое — 0.97, жёлтая черта — порог 0.90. Выше черты можно выпускать</p></div>`
+  ];
+  return figs[i] || "";
+}
+function bindFigs() {
+  document.querySelectorAll("[data-fig=mask]").forEach((box) => {
+    const vals = [3, 7, 1, 9, 5];
+    const cells = box.querySelector("[data-cells]");
+    const input = box.querySelector("input");
+    const paint = () => {
+      const t = +input.value;
+      box.querySelector("[data-n]").textContent = String(t);
+      cells.innerHTML = vals.map((v) => `<b class="${v > t ? "on" : ""}">${v}</b>`).join("");
+      const n = vals.filter((v) => v > t).length;
+      box.querySelector("[data-cap]").textContent = "подсвечены числа > " + t + " · их " + n;
+    };
+    input.addEventListener("input", paint);
+    paint();
+  });
+  document.querySelectorAll("[data-fig=neuron]").forEach((box) => {
+    const paint = () => {
+      const g = (k) => +box.querySelector("[data-k=" + k + "]").value;
+      ["x1", "x2", "w1", "w2"].forEach((k) => { box.querySelector("[data-k=" + k + "]").nextElementSibling.textContent = g(k).toFixed(1); });
+      const z = g("w1") * g("x1") + g("w2") * g("x2") + 0.1;
+      const a = Math.max(0, z);
+      box.querySelector("[data-z]").textContent = "z " + z.toFixed(2);
+      box.querySelector("[data-cap]").textContent = "z = " + z.toFixed(2) + "   ReLU = " + a.toFixed(2) + "   b = 0.1";
+    };
+    box.querySelectorAll("input").forEach((el) => el.addEventListener("input", paint));
+    paint();
+  });
+}
+function barsHTML(pairs) {
+  const max = Math.max(...pairs.map((p) => p[1]));
+  return `<div class="bars">${pairs.map((p) => `<div><span>${esc(p[0])}</span><b style="width:${p[1] / max * 100}%"></b><em>${p[1]}</em></div>`).join("")}</div>`;
+}
+function pixelsHTML() {
+  let cells = "";
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    const on = r >= 2 && r < 5 && c >= 3 && c < 6;
+    cells += `<i class="${on ? "on" : ""}"></i>`;
+  }
+  return `<div class="px" aria-hidden="true">${cells}</div>`;
+}
+
+function viewProgram() {
+  const total = allParts();
+  const pct = Math.round(total.done / total.total * 100);
+  const levels = BANDS.map((b) => {
+    let d = 0, t = 0;
+    for (let i = b.from; i < b.to; i++) { const c = partCount(i); d += c.done; t += c.total; }
+    const p = Math.round(d / t * 100);
+    return `<article><strong>${esc(b.name)}</strong><em>${esc(b.range)} · ${p}%</em><p>${esc(b.result)}</p>${meter(p)}</article>`;
+  }).join("");
+  let track = "";
+  BANDS.forEach((b) => {
+    track += `<div class="band"><strong>${esc(b.name)}</strong><span>${esc(b.range)}</span></div>`;
+    for (let i = b.from; i < b.to; i++) {
+      const m = MODS[i];
+      const c = partCount(i);
+      track += `<button class="mod" type="button" data-go="module-${i}"><span class="idx">${pad(i + 1)}</span><span><span class="mt">${esc(m.title)}</span><span class="mb">${esc(m.blurb)}</span>${meter(c.done / c.total * 100)}</span><span class="meta">${m.lessons.length} ${plural(m.lessons.length, "урок", "урока", "уроков")}</span></button>`;
+    }
+  });
+  return head("Трек · " + pct + "%", "Программа", "Десять модулей подряд. В каждом уроке — шесть частей.") +
+    signalCard() +
+    `<section class="levels">${levels}</section><div class="layout"><div>${track}</div><div class="sticky">${systemCard()}</div></div>`;
+}
+function viewModule() {
+  const m = MODS[state.mod];
+  const c = partCount(state.mod);
+  const lessons = m.lessons.map((ls, li) => {
+    const d = PARTS.filter((_, pi) => isDone(state.mod, li, pi)).length;
+    return `<button class="mod" type="button" data-go="lesson-${state.mod}-${li}"><span class="idx">${pad(li + 1)}</span><span><span class="mt">${esc(ls.title)}</span><span class="mb">${d} из 6 частей</span>${meter(d / 6 * 100)}</span><span class="meta">${lessonDone(state.mod, li) ? "закрыт" : "открыть"}</span></button>`;
+  }).join("");
+  return `<button class="back" type="button" data-go="program">← Программа</button>` +
+    head(pad(state.mod + 1) + "  ·  " + m.level, m.title, m.about) +
+    `<p class="sub">${esc(m.blurb)} · ${c.done} из ${c.total} частей</p><div class="block">${lessons}</div>`;
+}
+function viewLesson() {
+  const m = MODS[state.mod];
+  const ls = m.lessons[state.lesson];
+  const part = PARTS[state.part];
+  const done = isDone(state.mod, state.lesson, state.part);
+  activeCheck = null;
+  activeStarter = "";
+  hydrate = null;
+  const steps = `<div class="system steps"><div class="kicker"><span>Урок ${state.lesson + 1}</span><em>структура</em></div>` +
+    PARTS.map((p, i) => {
+      const ok = isDone(state.mod, state.lesson, i);
+      const sub = ok ? "зачтено" : (i === state.part ? p.text : "");
+      return `<button type="button" data-go="step-${i}" class="${i === state.part ? "on" : ""} ${ok ? "done" : ""}"><i>${i + 1}</i><span><b>${esc(p.name)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span></button>`;
+    }).join("") + `</div>`;
+  let body = "";
+  if (part.id === "theory") {
+    const t = ls.theory;
+    body = `<div class="prose"><p class="lead">${esc(t.lead)}</p>${(t.paragraphs || []).map((p) => `<p>${esc(p)}</p>`).join("")}</div>` + figureHTML(state.mod * 2 + state.lesson);
+  } else if (part.id === "code") {
+    hydrate = ls.code.source;
+    body = `<div class="code"><div class="bar">${esc(ls.code.file)}</div><pre id="src"></pre></div><p class="note">${esc(ls.code.note)}</p>`;
+  } else if (part.id === "lab" || part.id === "challenge") {
+    const block = ls[part.id];
+    activeCheck = block.check;
+    activeStarter = block.starter;
+    hydrate = block.starter;
+    body = `<p class="note">${part.id === "lab" ? "Допишите код и запустите его. Зачёт ставится по выводу." : "Условие проверяет вывод программы. Подсказки в редакторе меньше, чем в лаборатории."}</p>` +
+      `<div class="code"><div class="bar"><span>${esc(block.file)}</span></div><textarea id="src" spellcheck="false" aria-label="Редактор Python"></textarea>` +
+      `<div class="runbar"><button class="primary" type="button" id="run" data-go="run">Запустить</button><button class="ghost" type="button" data-go="reset">Сбросить</button><span id="status">Ctrl + Enter</span></div>` +
+      `<pre id="stdout">Здесь будет вывод.</pre></div>` +
+      `<details class="hint"><summary>Подсказка</summary><p>${esc(block.hint)}</p></details><p id="verdict" class="msg"></p>`;
+  } else if (part.id === "quiz") {
+    if (done) {
+      body = ls.quiz.map((q, qi) => `<p class="qcount">Вопрос ${qi + 1}</p><p class="prose lead" style="font-size:16px">${esc(q.q)}</p>` +
+        q.options.map((o, oi) => `<div class="opt ${oi === q.a ? "good" : ""}">${esc(o)}</div>`).join("")).join("");
+    } else {
+      const q = ls.quiz[quizStep];
+      body = `<p class="qcount">Вопрос ${quizStep + 1} из ${ls.quiz.length}</p><p class="lead" style="font-size:18px;letter-spacing:-.02em;line-height:1.45">${esc(q.q)}</p>` +
+        q.options.map((o, oi) => `<button class="opt" type="button" data-go="opt-${oi}">${esc(o)}</button>`).join("") +
+        `<p id="verdict" class="msg"></p>`;
+    }
+  } else {
+    body = `<ul class="points">${ls.summary.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><div class="tools">${ls.summary.tools.map((t) => `<span>${esc(t)}</span>`).join("")}</div>`;
+  }
+  const soft = part.id === "lab" || part.id === "quiz" || part.id === "challenge";
+  let actions = "";
+  if (!soft) actions = `<button class="primary" type="button" data-go="credit">${part.id === "summary" ? "Зачесть урок" : "Зачесть и дальше"}</button>`;
+  else if (done) actions = `<button class="primary" type="button" data-go="next">Дальше</button>`;
+  else if (part.id !== "quiz") actions = `<button class="ghost" type="button" data-go="next">Дальше</button><span class="under">Зачёт появится после верного вывода</span>`;
+  return `<button class="back" type="button" data-go="module-${state.mod}">← ${esc(m.title)}</button>` +
+    head(m.title + "  ·  урок " + (state.lesson + 1) + " из " + m.lessons.length + (done ? "  ·  зачтено" : ""), ls.title, "") +
+    `<div class="lesson"><div class="sticky">${steps}</div><article>${body}<div class="actions">${actions}</div></article></div>`;
+}
+function viewProgress() {
+  const total = allParts();
+  const pct = Math.round(total.done / total.total * 100);
+  const levels = BANDS.map((b) => {
+    let d = 0, t = 0;
+    for (let i = b.from; i < b.to; i++) { const c = partCount(i); d += c.done; t += c.total; }
+    const p = Math.round(d / t * 100);
+    return `<article><strong>${esc(b.name)}</strong><em>${p}%</em><p>${esc(b.result)}</p>${meter(p)}</article>`;
+  }).join("");
+  const ach = BADGES.map((b) => `<li class="${S.badges.includes(b.id) ? "on" : ""}"><b>${esc(b.t)}</b><span>${esc(b.d)}</span></li>`).join("");
+  return head("Прогресс", pct + "%", total.done + " из " + total.total + " частей  ·  " + S.xp + " XP") +
+    `<section class="levels">${levels}</section><section class="block"><h2>Достижения</h2><ul class="ach">${ach}</ul></section>`;
+}
+function viewLabs() {
+  let rows = "";
+  MODS.forEach((m, mi) => m.lessons.forEach((ls, li) => {
+    [["lab", "Лаборатория", 20, 2], ["challenge", "Практика", 25, 4]].forEach(([id, name, xp, pi]) => {
+      rows += `<button class="rowbtn" type="button" data-go="part-${mi}-${li}-${pi}"><b>${esc(ls.title)}</b><span class="hide-sm">${esc(m.title)}</span><span>${name}</span><span class="meta">+${xp} XP</span></button>`;
+    });
+  }));
+  return head("Лаборатории", "Задачи", "Python запускается в браузере. Первый запуск скачивает среду, дальше она остаётся на странице.") + `<div class="block">${rows}</div>`;
+}
+function viewData() {
+  const rows = DATASETS.map((d) => `<button class="rowbtn" type="button" data-go="module-${d[3]}"><b>${esc(d[0])}</b><span class="hide-sm">${esc(d[1])}</span><span>${esc(d[4])}</span><span class="meta">${esc(d[2])}</span></button>`).join("");
+  return head("Датасеты", "Наборы уроков", "Небольшие данные, на которых построены задания. Чужие большие архивы сюда не подключаются.") + `<div class="block">${rows}</div>`;
+}
+function viewPortfolio() {
+  const cards = PROJECTS.map((p) => {
+    const ok = moduleDone(p[0]);
+    return `<button class="card ${ok ? "" : "lock"}" type="button" data-go="module-${p[0]}"><b>${esc(p[1])}</b><span>${esc(p[2])}</span><em>${ok ? "в портфолио" : MODS[p[0]].title}</em></button>`;
+  }).join("");
+  return head("Портфолио", "Собранные модули", "Карточка открывается, когда закрыт весь модуль, а не отдельный урок.") + `<div class="cards">${cards}</div>`;
+}
+function viewCert() {
+  const done = MODS.every((_, i) => moduleDone(i));
+  const when = new Date().toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+  const list = MODS.map((m, i) => `<li><span>${pad(i + 1)}  ${esc(m.title)}</span><i class="${moduleDone(i) ? "ok" : ""}">${moduleDone(i) ? "пройден" : "ещё нет"}</i></li>`).join("");
+  return head("Сертификат", "Итог трека", "Отметка «Выдан» ставится после всех десяти модулей. Имя появится вместе с аккаунтом.") +
+    `<article class="sheet ${done ? "issued" : ""}"><div class="top"><span class="brand" style="cursor:default"><svg class="mark"><use href="#mark"/></svg><span class="word">tensoria<i></i></span></span><span class="stamp">${done ? "Выдан" : "В процессе"}</span></div>` +
+    `<h2>Трек ML / DL</h2><p class="role">Ученик · Foundation → Advanced</p><ul class="clist">${list}</ul>` +
+    `<p class="sign">${done ? esc(when) : "Дата появится в день выпуска"} · Tensoria Learning System</p></article>`;
+}
+
+const views = { program: viewProgram, module: viewModule, lesson: viewLesson, progress: viewProgress, labs: viewLabs, datasets: viewData, portfolio: viewPortfolio, cert: viewCert };
+let paintKey = "";
+function paintChrome() {
+  document.querySelectorAll("aside.nav nav button").forEach((b) => {
+    const on = b.dataset.go === state.view || (b.dataset.go === "program" && (state.view === "module" || state.view === "lesson"));
+    b.classList.toggle("on", on);
+    if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  const lv = level();
+  $("lvlLabel").textContent = "Уровень " + lv;
+  $("xpText").textContent = S.xp + " XP";
+  $("xpMobile").textContent = S.xp + " XP";
+  $("xpBar").style.width = (S.xp >= 1800 ? 100 : (S.xp % 180) / 180 * 100) + "%";
+  $("streakText").textContent = S.streak ? "Серия " + S.streak + " " + plural(S.streak, "день", "дня", "дней") : "Серия ещё не начата";
+}
+function render() {
+  const token = state.view + ":" + state.mod + ":" + state.lesson + ":" + state.part;
+  const jump = token !== paintKey;
+  paintKey = token;
+  paintChrome();
+  const titles = { program: "Программа", progress: "Прогресс", labs: "Лаборатории", datasets: "Датасеты", portfolio: "Портфолио", cert: "Сертификат", module: MODS[state.mod].title, lesson: MODS[state.mod].lessons[state.lesson].title };
+  document.title = titles[state.view] + " — Tensoria";
+  $("main").innerHTML = `<div class="view">${views[state.view]()}</div>`;
+  if (hydrate != null && $("src")) {
+    if ($("src").tagName === "TEXTAREA") $("src").value = hydrate; else $("src").textContent = hydrate;
+  }
+  const area = $("src");
+  if (area && area.tagName === "TEXTAREA") {
+    area.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); runCode(); }
+      if (e.key === "Tab") {
+        e.preventDefault();
+        const s = area.selectionStart;
+        area.value = area.value.slice(0, s) + "    " + area.value.slice(area.selectionEnd);
+        area.selectionStart = area.selectionEnd = s + 4;
+      }
+    });
+    if (location.protocol === "file:" && $("status")) $("status").textContent = "Для Python нужен локальный сервер";
+  }
+  bindFigs();
+  if (jump) {
+    $("main").scrollTop = 0;
+    const h = $("viewTitle");
+    if (h) h.focus({ preventScroll: true });
+  }
+}
+
+let pyP = null;
+function loadPy(st) {
+  if (location.protocol === "file:") {
+    return Promise.reject(new Error("Откройте сайт через локальный сервер: с диска браузер не запускает Python."));
+  }
+  if (pyP) return pyP;
+  pyP = new Promise((res, rej) => {
+    st.textContent = "Загрузка Python…";
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+    s.onload = () => globalThis.loadPyodide().then(res).catch(rej);
+    s.onerror = () => { pyP = null; rej(new Error("Не удалось загрузить Python. Проверьте сеть.")); };
+    document.head.appendChild(s);
+  });
+  return pyP;
+}
+async function runCode() {
+  const area = $("src");
+  const out = $("stdout");
+  const st = $("status");
+  const btn = $("run");
+  if (!area || !activeCheck) return;
+  if (btn) btn.disabled = true;
+  try {
+    const py = await loadPy(st);
+    const lines = [];
+    py.setStdout({ batched: (s) => lines.push(s) });
+    py.setStderr({ batched: (s) => lines.push(s) });
+    st.textContent = "Загрузка библиотек…";
+    await py.loadPackagesFromImports(area.value);
+    st.textContent = "Выполняется…";
+    await py.runPythonAsync(area.value);
+    const text = lines.join("\n");
+    out.textContent = text.trim() ? text : "Пустой вывод. Добавьте print.";
+    st.textContent = "Ctrl + Enter";
+    let ok = false;
+    try { ok = !!activeCheck(text); } catch (e) { ok = false; }
+    if (ok) { completePart(XP[PARTS[state.part].id]); render(); return; }
+    $("verdict").textContent = "Пока не сходится с условием.";
+    $("verdict").className = "msg bad";
+  } catch (e) {
+    const msg = String((e && e.message) || e);
+    if (out) out.textContent = msg.split("\n").slice(-8).join("\n");
+    if ($("verdict")) {
+      $("verdict").textContent = msg.includes("локальный сервер") ? "Нужен локальный сервер, чтобы запустить Python." : "Ошибка выполнения. Последние строки выше говорят, что именно сломалось.";
+      $("verdict").className = "msg bad";
+    }
+    if (st) st.textContent = "";
+  }
+  const again = $("run");
+  if (again) again.disabled = false;
+}
+function onOpt(i) {
+  const q = MODS[state.mod].lessons[state.lesson].quiz[quizStep];
+  const box = $("verdict");
+  if (i !== q.a) {
+    box.textContent = "Неверно. Можно выбрать другой ответ.";
+    box.className = "msg bad";
+    return;
+  }
+  if (quizStep < MODS[state.mod].lessons[state.lesson].quiz.length - 1) {
+    quizStep++;
+    render();
+    return;
+  }
+  completePart(XP.quiz);
+  render();
+}
+function onClick(e) {
+  const t = e.target.closest("[data-go]");
+  if (!t) return;
+  const v = t.dataset.go;
+  if (v === "intro") { exitApp(); return; }
+  if (v === "credit") {
+    completePart(XP[PARTS[state.part].id]);
+    advance();
+    return;
+  }
+  if (v === "next") { advance(); return; }
+  if (v === "run") { runCode(); return; }
+  if (v === "reset") { const area = $("src"); if (area) area.value = activeStarter; return; }
+  if (v.startsWith("opt-")) { onOpt(+v.slice(4)); return; }
+  if (v === "program" || v === "progress" || v === "labs" || v === "datasets" || v === "portfolio" || v === "cert") {
+    state.view = v; render(); return;
+  }
+  if (v.startsWith("module-")) { state.view = "module"; state.mod = +v.slice(7); render(); return; }
+  if (v.startsWith("lesson-")) {
+    const [mi, li] = v.slice(7).split("-").map(Number);
+    openLesson(mi, li); return;
+  }
+  if (v.startsWith("part-")) {
+    const [mi, li, pi] = v.slice(5).split("-").map(Number);
+    state.view = "lesson"; state.mod = mi; state.lesson = li; state.part = pi; quizStep = 0; render(); return;
+  }
+  if (v.startsWith("step-")) { state.part = +v.slice(5); quizStep = 0; render(); }
+}
+
+const cv = $("field");
+const ctx = cv.getContext("2d");
+let net = null;
+function layoutNet() {
+  const w = cv.clientWidth, h = cv.clientHeight;
+  const counts = [4, 6, 6, 3];
+  const nodes = [];
+  const starts = [];
+  let acc = 0;
+  counts.forEach((n, li) => {
+    starts.push(acc);
+    const x = w * 0.08 + (w * 0.84) * li / (counts.length - 1);
+    for (let i = 0; i < n; i++) nodes.push({ x, y: h * (i + 1) / (n + 1), l: li, hot: 0 });
+    acc += n;
+  });
+  const edges = [];
+  for (let li = 0; li < counts.length - 1; li++) {
+    for (let i = 0; i < counts[li]; i++) for (let j = 0; j < counts[li + 1]; j++) edges.push([starts[li] + i, starts[li + 1] + j]);
+  }
+  net = { nodes, edges, pulses: [] };
+}
+function fit() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if (!w || !h) return;
+  cv.width = Math.floor(w * d);
+  cv.height = Math.floor(h * d);
+  ctx.setTransform(d, 0, 0, d, 0, 0);
+  layoutNet();
+}
+function frame(t) {
+  if (!net) layoutNet();
+  const w = cv.clientWidth, h = cv.clientHeight;
+  ctx.clearRect(0, 0, w, h);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = "rgba(126,231,255,.18)";
+  ctx.beginPath();
+  net.edges.forEach(([a, b]) => { ctx.moveTo(net.nodes[a].x, net.nodes[a].y); ctx.lineTo(net.nodes[b].x, net.nodes[b].y); });
+  ctx.stroke();
+  if (!frame.last || t - frame.last > 700) {
+    frame.last = t;
+    net.nodes.forEach((n, i) => { if (n.l === 0 && Math.random() < 0.7) net.edges.forEach(([a, b]) => { if (a === i && Math.random() < 0.45) net.pulses.push({ a, b, p: 0 }); }); });
+  }
+  net.pulses = net.pulses.filter((q) => {
+    q.p += 0.012;
+    const A = net.nodes[q.a], B = net.nodes[q.b];
+    const x = A.x + (B.x - A.x) * q.p, y = A.y + (B.y - A.y) * q.p;
+    ctx.fillStyle = "#7ee7ff";
+    ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 7); ctx.fill();
+    if (q.p >= 1) {
+      B.hot = 1;
+      net.edges.forEach(([a, b]) => { if (a === q.b && Math.random() < 0.4) net.pulses.push({ a, b, p: 0 }); });
+      return false;
+    }
+    return true;
+  });
+  net.nodes.forEach((n) => {
+    n.hot = Math.max(0, n.hot - 0.02);
+    ctx.fillStyle = n.hot > 0.05 ? "rgba(126,231,255," + (0.45 + n.hot * 0.55) + ")" : "rgba(255,255,255,.72)";
+    ctx.beginPath(); ctx.arc(n.x, n.y, 3.4 + n.hot * 2.2, 0, 7); ctx.fill();
+  });
+  if (!reduce && inside === false && !$("intro").hidden) raf = requestAnimationFrame(frame);
+}
+function stopField() { cancelAnimationFrame(raf); raf = 0; }
+function later(fn, ms) { const id = setTimeout(fn, ms); timers.push(id); }
+function buildLogo() {
+  const logo = $("introLogo");
+  logo.textContent = "";
+  "tensoria".split("").forEach((ch, i) => {
+    const s = document.createElement("span");
+    s.textContent = ch;
+    s.style.animationDelay = (160 + i * 62) + "ms";
+    logo.appendChild(s);
+  });
+  const u = document.createElement("i");
+  u.className = "us";
+  u.setAttribute("aria-hidden", "true");
+  u.style.animationDelay = (160 + 8 * 62) + "ms";
+  logo.appendChild(u);
+}
+function releaseEnter() {
+  const b = $("enter");
+  b.disabled = false;
+  b.classList.add("on");
+}
+function replay(sel) {
+  document.querySelectorAll(sel).forEach((el) => {
+    el.style.animation = "none";
+    void el.offsetWidth;
+    el.style.animation = "";
+  });
+}
+function armIntro() {
+  timers.splice(0).forEach(clearTimeout);
+  const b = $("enter");
+  b.classList.remove("on");
+  b.disabled = true;
+  $("introMark").classList.remove("live");
+  replay("#introLogo span, #introLogo .us, #introMark path, #introMark circle, .slogan");
+  fit();
+  stopField();
+  frame.last = 0;
+  if (reduce) { frame(0); releaseEnter(); return; }
+  raf = requestAnimationFrame(frame);
+  later(() => { if (!inside) $("introMark").classList.add("live"); }, 1400);
+  later(releaseEnter, 700);
+}
+function enterApp() {
+  if (inside) return;
+  inside = true;
+  timers.splice(0).forEach(clearTimeout);
+  stopField();
+  $("intro").classList.add("leave");
+  $("app").classList.add("on");
+  $("app").inert = false;
+  render();
+  setTimeout(() => { $("intro").hidden = true; }, 680);
+}
+function exitApp() {
+  inside = false;
+  $("app").classList.remove("on");
+  $("app").inert = true;
+  const intro = $("intro");
+  intro.hidden = false;
+  intro.classList.remove("leave");
+  armIntro();
+}
+
+buildLogo();
+armIntro();
+addEventListener("resize", fit);
+$("enter").addEventListener("click", enterApp);
+document.body.addEventListener("click", onClick);
+addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !inside && !$("enter").disabled && e.target === document.body) enterApp();
+  if (e.key === "Escape" && inside && state.view === "lesson") { state.view = "module"; render(); }
+  else if (e.key === "Escape" && inside && state.view === "module") { state.view = "program"; render(); }
+});
+</script>
+</body>
+</html>
