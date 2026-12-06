@@ -1,0 +1,17 @@
+:root {
+    --bg: #000000;
+    --panel: #0D0D0D;
+    --panel-2: #141414;
+    --line: #1F1F1F;
+    --line-strong: #2E2E2E;
+    --hairline: #252525;
+    --text: #FAFAFA;
+    --mute: #A1A1AA;
+    --dim: #71717A;
+    --green: #4ADE80;
+    --plot: #E8C15A;
+    --font: "Geist", "Manrope", Inter, "Segoe UI", sans-serif;
+    --display: "Geist", "Manrope", Inter, sans-serif;
+    --brand: "Unbounded", "Geist", sans-serif;
+    --mono: "Geist Mono", "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+}

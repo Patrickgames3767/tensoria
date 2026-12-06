@@ -1,0 +1,23 @@
+/* ===== Sampling Lab: next-word bars, generated text, entropy history =====
+   Only what labs.css does not have; the flat monochrome language stays the same. */
+.smp-head { flex-wrap: nowrap; }
+.smp-head > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.smp-read > span { color: var(--mute); }
+.smp-wrap { flex-wrap: wrap; row-gap: 2px; }
+.smp-wrap > h4 { white-space: nowrap; }
+.smp-dist { height: 504px; cursor: default; }
+.smp-hist { height: 200px; }
+@media (min-width: 981px) { .smp-dist { height: clamp(380px, calc(100vh - 390px), 520px); } }
+
+/* generated text: every word is a button; the current one is white, the words it will replace are dim */
+.smp-text { display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: 0; margin: 0; min-height: 126px; padding: 4px 4px 0; font-size: 15px; line-height: 1; }
+.smp-text.smp-empty { font-size: 13px; line-height: 1.5; color: var(--dim); padding: 8px 6px; }
+.smp-w { display: inline-block; margin: 3px 1px; padding: 6px 6px 7px; border-radius: 5px; color: #D4D4D8; font: inherit; cursor: pointer; transition: background .12s ease, color .12s ease; }
+.smp-w:hover { color: #fff; background: #1C1C1F; }
+.smp-w:active { background: #27272A; }
+.smp-w:focus-visible { outline: 1px solid #52525b; outline-offset: 0; }
+.smp-w.smp-cur { color: #0A0A0B; background: #fff; font-weight: 500; }
+.smp-w.smp-ghost { color: #52525B; }
+.smp-w.smp-ghost:hover { color: #A1A1AA; background: #141416; }
+.smp-end { display: inline-block; margin: 3px 0 3px 5px; padding: 6px 7px; border: 1px dashed #3F3F46; border-radius: 5px; font: 11.5px var(--mono); font-style: normal; line-height: 1; color: var(--dim); cursor: help; }
+.smp-end.smp-ghost { opacity: .45; }

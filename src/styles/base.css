@@ -1,0 +1,13 @@
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+body { font-family: var(--font); font-size: 15px; -webkit-font-smoothing: antialiased; }
+.sprite { position: absolute; }   /* the inline logo sprite must not leave a text-line gap above the page */
+button, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; }
+::selection { background: #60a5fa; color: #09090B; }
+:focus-visible { outline: 1px solid #52525b; outline-offset: 3px; }
+p, h1, h2 { margin: 0; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }

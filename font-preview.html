@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шрифты для Tensoria — превью</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;600;800&family=Golos+Text:wght@400;600&family=Onest:wght@400;600;700&family=Geologica:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #09090B; --line: rgba(255,255,255,.08); --text: #f4f6f8; --mute: #9aa3b2;
+    --signal: #60a5fa; --violet: #a78bfa;
+    --mono: "JetBrains Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: Inter, "Segoe UI", sans-serif; }
+  body { padding: 48px 40px 80px; max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 22px; letter-spacing: -.03em; margin: 0 0 6px; }
+  .intro { color: var(--mute); font-size: 14px; margin: 0 0 40px; line-height: 1.5; }
+
+  section { border: 1px solid var(--line); border-radius: 18px; padding: 26px 28px 22px; margin: 0 0 28px;
+    background: rgba(255,255,255,.03); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+  .tag { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--violet); margin-bottom: 20px; }
+  .tag b { color: var(--mute); font-weight: 400; letter-spacing: .02em; text-transform: none; }
+
+  .row { display: flex; align-items: baseline; gap: 24px; flex-wrap: wrap; }
+  .logo { font-size: 30px; font-weight: 700; letter-spacing: -.05em; line-height: .9;
+    background: linear-gradient(135deg, #ffffff, #a78bfa);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .logo i { display: inline-block; width: .38em; height: .07em; margin-left: .05em; background: linear-gradient(90deg,#60a5fa,#a78bfa);
+    -webkit-text-fill-color: initial; border-radius: 1px; }
+  h2 { font-size: 34px; letter-spacing: -.04em; font-weight: 600; margin: 0; }
+  .lede { color: #c6ccd8; font-size: 15px; line-height: 1.6; max-width: 56ch; margin: 14px 0 0; }
+  .meta { display: flex; gap: 18px; align-items: center; margin-top: 16px;
+    font-family: var(--mono); font-size: 12px; color: #8a92a0; }
+  .meta .xp { font-size: 16px; font-weight: 600; color: var(--text); letter-spacing: -.03em; }
+  .bar { width: 120px; height: 2px; background: rgba(255,255,255,.08); border-radius: 99px; overflow: hidden; }
+  .bar b { display: block; height: 100%; width: 40%; background: linear-gradient(90deg,#60a5fa,#a78bfa); }
+  code { font-family: var(--mono); color: #86efac; background: rgba(255,255,255,.04);
+    border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; font-size: 12px; }
+
+  .f1 .logo, .f1 h2 { font-family: "Unbounded", sans-serif; }
+  .f1 .lede { font-family: "Manrope", sans-serif; }
+  .f2 .logo, .f2 h2, .f2 .lede { font-family: "Manrope", sans-serif; }
+  .f3 .logo, .f3 h2, .f3 .lede { font-family: "Golos Text", sans-serif; }
+  .f4 .logo, .f4 h2, .f4 .lede { font-family: "Onest", sans-serif; }
+  .f5 .logo, .f5 h2, .f5 .lede { font-family: "Geologica", sans-serif; }
+</style>
+</head>
+<body>
+<h1>Пять шрифтов для Tensoria</h1>
+<p class="intro">Один и тот же кусочек сайта (лого, заголовок, текст, XP-виджет, код) в каждом варианте. Код везде JetBrains Mono — он свой.</p>
+
+<section class="f1">
+  <div class="tag">1 · Unbounded <b>— футуристичный AI/web3 (бренд Polkadot), широкий и космический</b></div>
+  <div class="row"><span class="logo">tensoria<i></i></span><h2>Программа</h2></div>
+  <p class="lede">Десять модулей подряд. В каждом уроке — шесть частей: от теории до конспекта. Учись проводить сигнал до честного ответа.</p>
+  <div class="meta"><span class="xp">0 XP</span><span class="bar"><b></b></span><span>Уровень 1</span><code>import numpy as np</code></div>
+</section>
+
+<section class="f2">
+  <div class="tag">2 · Manrope <b>— продуктовый минимализм (Mikhail Sharanda), спокойный геометрик</b></div>
+  <div class="row"><span class="logo">tensoria<i></i></span><h2>Программа</h2></div>
+  <p class="lede">Десять модулей подряд. В каждом уроке — шесть частей: от теории до конспекта. Учись проводить сигнал до честного ответа.</p>
+  <div class="meta"><span class="xp">0 XP</span><span class="bar"><b></b></span><span>Уровень 1</span><code>import numpy as np</code></div>
+</section>
+
+<section class="f3">
+  <div class="tag">3 · Golos Text <b>— чистый русский интерфейсный гротеск, нейтральный и читаемый</b></div>
+  <div class="row"><span class="logo">tensoria<i></i></span><h2>Программа</h2></div>
+  <p class="lede">Десять модулей подряд. В каждом уроке — шесть частей: от теории до конспекта. Учись проводить сигнал до честного ответа.</p>
+  <div class="meta"><span class="xp">0 XP</span><span class="bar"><b></b></span><span>Уровень 1</span><code>import numpy as np</code></div>
+</section>
+
+<section class="f4">
+  <div class="tag">4 · Onest <b>— мягкий современный геометрик, свежий и дружелюбный</b></div>
+  <div class="row"><span class="logo">tensoria<i></i></span><h2>Программа</h2></div>
+  <p class="lede">Десять модулей подряд. В каждом уроке — шесть частей: от теории до конспекта. Учись проводить сигнал до честного ответа.</p>
+  <div class="meta"><span class="xp">0 XP</span><span class="bar"><b></b></span><span>Уровень 1</span><code>import numpy as np</code></div>
+</section>
+
+<section class="f5">
+  <div class="tag">5 · Geologica <b>— новая волна Google Fonts, экспериментальный техно-характер</b></div>
+  <div class="row"><span class="logo">tensoria<i></i></span><h2>Программа</h2></div>
+  <p class="lede">Десять модулей подряд. В каждом уроке — шесть частей: от теории до конспекта. Учись проводить сигнал до честного ответа.</p>
+  <div class="meta"><span class="xp">0 XP</span><span class="bar"><b></b></span><span>Уровень 1</span><code>import numpy as np</code></div>
+</section>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — Tensoria</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Ctext x='8' y='44' fill='white' font-family='Arial' font-size='36' font-weight='700'%3Et%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../src/styles/tokens.css">
+<link rel="stylesheet" href="../src/styles/base.css">
+<link rel="stylesheet" href="../src/styles/views.css">
+<style>
+  .legal { max-width: 720px; margin: 0 auto; padding: 64px 24px 96px; }
+  .legal h1 { font-size: clamp(30px, 4vw, 44px); letter-spacing: -.03em; font-weight: 600; }
+  .legal h2 { font-size: 18px; margin: 32px 0 8px; letter-spacing: -.01em; }
+  .legal p { color: #a1a1aa; font-size: 15px; line-height: 1.7; margin: 8px 0; }
+  .legal .home { margin-bottom: 28px; display: inline-block; color: #71717a; font-size: 14px; text-decoration: none; }
+  .legal .home:hover { color: #fff; }
+  .legal code { font-family: var(--mono); font-size: 13px; color: #d4d4d8; background: #141414; border: 1px solid #1f1f1f; border-radius: 6px; padding: 2px 7px; }
+</style>
+</head>
+<body>
+<main class="legal">
+  <a class="home" href="index.html">← Tensoria</a>
+  <h1>Privacy Policy</h1>
+  <p>Last updated: December 4, 2026</p>
+
+  <h2>The short version</h2>
+  <p>Tensoria works without an account. If you never sign in, your progress (XP, completed parts, badges) lives only in your browser's local storage — we don't have it, and it never leaves your device.</p>
+
+  <h2>What we store if you sign in</h2>
+  <p>If you create an account, we store:</p>
+  <p>• Your email address, as your login identifier.<br>
+     • Your learning progress: completed lesson parts, XP, level, day streak and badges.<br>
+     • The date of your last activity on the track.</p>
+  <p>That's all. We don't ask for your name, and we don't collect analytics, trackers or advertising profiles.</p>
+
+  <h2>Where the data lives</h2>
+  <p>Accounts and progress are stored in a Supabase project. Each account's progress row is protected by row-level security: only the signed-in owner can read or write it, and no one else — including other users — can access it.</p>
+
+  <h2>What runs on your machine</h2>
+  <p>Lessons execute Python in your browser (Pyodide), and the code editor (Monaco) loads from a public CDN. These libraries run locally and don't send your code to us. Your lesson code stays in your browser unless you choose to copy it somewhere yourself.</p>
+
+  <h2>Deleting your data</h2>
+  <p>You can clear local progress at any time by clearing your browser's site data. To delete your account and cloud progress, write to us and we will remove the record.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about this policy: use the contact listed on the project's repository page.</p>
+</main>
+</body>
+</html>
