@@ -1,5 +1,5 @@
 // MODULE 6 — Mathematics & Neural Networks from Scratch (EN), full content
-import { near, isText } from "../../checks.js?v=31";
+import { near, isText } from "../../checks.js?v=32";
 
 export const M06 = {
   title: "Mathematics & Neural Networks from Scratch", phase: 2, ready: true,

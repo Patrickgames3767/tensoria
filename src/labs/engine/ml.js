@@ -1,6 +1,6 @@
 // Classical ML on two-feature data: logistic regression, k-NN, decision tree, linear SVM, k-means and Gaussian NB.
 // Pure math only — no DOM, no i18n — so every algorithm can be unit-tested in Node.
-import { rng } from "./math.js?v=31";
+import { rng } from "./math.js?v=32";
 
 export const ALGOS = ["logit", "knn", "tree", "svm", "kmeans", "nb"].map((id) => ({ id }));
 export const FEATS = ["lin", "poly2", "poly3"];

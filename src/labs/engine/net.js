@@ -1,6 +1,6 @@
 // A small feed-forward network that can be assembled layer by layer: two inputs → hidden layers → one sigmoid output.
 // Pure math only — no DOM, no i18n — so the forward and backward passes are unit-tested in Node.
-import { rng } from "./math.js?v=31";
+import { rng } from "./math.js?v=32";
 
 export const NN_ACTS = ["tanh", "relu", "sigmoid", "linear"];
 const nnSig = (z) => 1 / (1 + Math.exp(-Math.max(-30, Math.min(30, z))));

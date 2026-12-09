@@ -1,10 +1,10 @@
 // Верхняя шапка приложения: активный раздел, XP/уровень/серия и меню аккаунта
-import { $, esc } from "../core/dom.js?v=31";
-import { state } from "../core/state.js?v=31";
-import { S, displayName, initials } from "../core/store.js?v=31";
-import { level } from "../core/progress.js?v=31";
-import { getUser } from "../core/auth.js?v=31";
-import { T, otherLang } from "../i18n/index.js?v=31";
+import { $, esc } from "../core/dom.js?v=32";
+import { state } from "../core/state.js?v=32";
+import { S, displayName, initials, avatarFor } from "../core/store.js?v=32";
+import { level } from "../core/progress.js?v=32";
+import { getUser } from "../core/auth.js?v=32";
+import { T, otherLang } from "../i18n/index.js?v=32";
 
 export function paintChrome() {
   document.querySelectorAll(".topnav nav button").forEach((b) => {
@@ -32,6 +32,14 @@ export function paintAccount() {
   const P = T.profile;
   const name = displayName(user);
   av.textContent = initials(name) || "?";
+  const photo = avatarFor(user);
+  if (photo) {
+    const im = document.createElement("img");
+    im.alt = "";
+    im.onerror = () => { av.textContent = initials(name) || "?"; };
+    im.src = photo;
+    av.appendChild(im);
+  }
   const home = `<div class="acct-sep"></div><button type="button" data-go="intro">${esc(T.ui.backHome)}</button>`;
   menu.innerHTML = user
     ? `<div class="acct-head"><b>${esc(name || user.email || "")}</b><span>${esc(user.email || "")}</span></div>` +

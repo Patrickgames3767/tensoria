@@ -1,8 +1,8 @@
 // Interactive simulators for the "Visual" lesson part.
 // Each is mathematically honest: real gradient descent, real forward/backprop,
 // real convolution and real softmax attention over toy embeddings.
-import { esc } from "../core/dom.js?v=31";
-import { T } from "../i18n/index.js?v=31";
+import { esc } from "../core/dom.js?v=32";
+import { T } from "../i18n/index.js?v=32";
 
 const SG = () => T.sims;
 const f3 = (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(3);

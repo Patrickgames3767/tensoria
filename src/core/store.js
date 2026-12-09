@@ -1,8 +1,8 @@
 // Персистентный прогресс ученика (localStorage), счётчики и разблокировка уроков
-import { PARTS } from "../data/meta.js?v=31";
-import { MODS } from "../data/modules.js?v=31";
+import { PARTS } from "../data/meta.js?v=32";
+import { MODS } from "../data/modules.js?v=32";
 
-export let S = { done: {}, xp: 0, streak: 0, last: "", badges: [], quiz: {}, log: [], name: "", projects: {} };
+export let S = { done: {}, xp: 0, streak: 0, last: "", badges: [], quiz: {}, log: [], name: "", avatar: "", projects: {} };
 try {
   const saved = JSON.parse(localStorage.getItem("tensoria-os") || "null");
   if (saved && typeof saved === "object") S = Object.assign(S, saved);
@@ -14,6 +14,7 @@ try {
   S.xp = Number(S.xp) || 0;
   S.streak = Number(S.streak) || 0;
   S.name = typeof S.name === "string" ? S.name.slice(0, 40) : "";
+  S.avatar = typeof S.avatar === "string" ? S.avatar.slice(0, 1500000) : "";
 } catch (e) { /* оставляем пустой прогресс */ }
 
 export function save() { try { localStorage.setItem("tensoria-os", JSON.stringify(S)); } catch (e) {} }
@@ -30,6 +31,12 @@ export function displayName(user) { return (S.name || ((user && user.email) || "
 export function initials(name) {
   const w = (name || "").split(/\s+/).filter(Boolean);
   return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] || "").slice(0, 2)).toUpperCase();
+}
+// аватар: своя картинка из настроек важнее, иначе фото из профиля Google/Discord
+export function avatarFor(user) {
+  if (S.avatar) return S.avatar;
+  const m = (user && user.user_metadata) || {};
+  return m.avatar_url || m.picture || "";
 }
 export function key(mi, li, pi) { return mi + "-" + li + "-" + pi; }
 export function isDone(mi, li, pi) { return !!S.done[key(mi, li, pi)]; }

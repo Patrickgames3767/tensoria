@@ -1,5 +1,5 @@
 // English UI strings, academy phases, dataset library and project lab
-import { LABS_EN } from "./labs-en.js?v=31";
+import { LABS_EN } from "./labs-en.js?v=32";
 export const EN = {
   parts: [
     { id: "theory", name: "Theory", text: "The material itself — from simple to complex.", xp: 15 },
@@ -184,6 +184,9 @@ export const EN = {
     memberSince: "Member since", providerGoogle: "Signed in with Google", providerDiscord: "Signed in with Discord", providerEmail: "Signed in with email",
     verified: "Email confirmed", unverified: "Email not confirmed — check your inbox",
     nameLabel: "Display name", namePh: "How should we call you?", nameHint: "Shown on your certificate and in the account menu.",
+    avatarLabel: "Avatar", avatarUpload: "Upload photo", avatarRemove: "Remove photo",
+    avatarHint: "Signing in with Google or Discord fills the photo automatically. Your own photo stays in this browser only (up to 1.2 MB).",
+    avatarSet: "Avatar updated.", avatarRemoved: "Photo removed.", avatarTooBig: "File is over 1.2 MB — pick a smaller image.", avatarBad: "Could not read the file — pick an image.",
     save: "Save", saved: "Saved.",
     password: "Change password", curPass: "Current password", newPass: "New password, 6+ characters",
     changePass: "Update password", passChanged: "Password updated.", passWrong: "The current password is wrong.",

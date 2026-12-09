@@ -1,12 +1,12 @@
 // "Program" screen: the academy map — five phases, eleven modules
-import { esc } from "../core/dom.js?v=31";
-import { head } from "../components/head.js?v=31";
-import { meter } from "../components/meter.js?v=31";
-import { T } from "../i18n/index.js?v=31";
-import { PHASES, ROMAN } from "../data/meta.js?v=31";
-import { MODS } from "../data/modules.js?v=31";
-import { S, moduleDone, moduleUnlocked, partCount, allParts, lessonReady } from "../core/store.js?v=31";
-import { pad } from "../core/progress.js?v=31";
+import { esc } from "../core/dom.js?v=32";
+import { head } from "../components/head.js?v=32";
+import { meter } from "../components/meter.js?v=32";
+import { T } from "../i18n/index.js?v=32";
+import { PHASES, ROMAN } from "../data/meta.js?v=32";
+import { MODS } from "../data/modules.js?v=32";
+import { S, moduleDone, moduleUnlocked, partCount, allParts, lessonReady } from "../core/store.js?v=32";
+import { pad } from "../core/progress.js?v=32";
 
 function moduleCard(mi) {
   const m = MODS[mi];

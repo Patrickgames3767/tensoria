@@ -4,7 +4,7 @@
 //
 //   x[i] = tok[char i] + pos[i]  →  Q, K, V  →  heads: softmax(Q·Kᵀ / √(dim/heads), only j ≤ i)  →  O  →  residual  →  logits
 // Position i never sees j > i (its own position included), so its prediction depends on the prefix only.
-import { rng, gauss, clamp } from "./math.js?v=31";
+import { rng, gauss, clamp } from "./math.js?v=32";
 
 export const tfMaxChars = 60;         // vocabulary cap; above it the UI asks for a shorter text
 export const tfMaxWindows = 600;      // all sliding windows of ctx + 1 characters, evenly thinned above this

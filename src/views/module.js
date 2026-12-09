@@ -1,13 +1,13 @@
 // Module screen: lesson list with statuses + module info card
-import { esc } from "../core/dom.js?v=31";
-import { head } from "../components/head.js?v=31";
-import { meter } from "../components/meter.js?v=31";
-import { T } from "../i18n/index.js?v=31";
-import { PARTS, PHASES, ROMAN } from "../data/meta.js?v=31";
-import { MODS } from "../data/modules.js?v=31";
-import { state } from "../core/state.js?v=31";
-import { isDone, lessonDone, lessonReady, lessonUnlocked, partCount } from "../core/store.js?v=31";
-import { pad } from "../core/progress.js?v=31";
+import { esc } from "../core/dom.js?v=32";
+import { head } from "../components/head.js?v=32";
+import { meter } from "../components/meter.js?v=32";
+import { T } from "../i18n/index.js?v=32";
+import { PARTS, PHASES, ROMAN } from "../data/meta.js?v=32";
+import { MODS } from "../data/modules.js?v=32";
+import { state } from "../core/state.js?v=32";
+import { isDone, lessonDone, lessonReady, lessonUnlocked, partCount } from "../core/store.js?v=32";
+import { pad } from "../core/progress.js?v=32";
 
 function lessonStatus(mi, li) {
   if (!lessonReady(mi, li)) return { cls: "lock", text: T.ui.lessonStatus[4] };

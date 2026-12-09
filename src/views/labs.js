@@ -1,12 +1,12 @@
 // "Labs" screen: the lab environment — six categories of interactive instruments,
 // plus the Python labs and challenges of the course inside their own category
-import { esc } from "../core/dom.js?v=31";
-import { T } from "../i18n/index.js?v=31";
-import { MODS } from "../data/modules.js?v=31";
-import { XP, PARTS } from "../data/meta.js?v=31";
-import { state } from "../core/state.js?v=31";
-import { lessonReady, lessonUnlocked, isDone } from "../core/store.js?v=31";
-import { toolKnown } from "../labs/index.js?v=31";
+import { esc } from "../core/dom.js?v=32";
+import { T } from "../i18n/index.js?v=32";
+import { MODS } from "../data/modules.js?v=32";
+import { XP, PARTS } from "../data/meta.js?v=32";
+import { state } from "../core/state.js?v=32";
+import { lessonReady, lessonUnlocked, isDone } from "../core/store.js?v=32";
+import { toolKnown } from "../labs/index.js?v=32";
 
 const PART_IX = Object.fromEntries(PARTS.map((p, i) => [p.id, i]));
 // the lab category each module's Python labs belong to (module number → category id)

@@ -1,6 +1,6 @@
 // Интро-экран (hero): вход/выход из приложения, интерактивный нейро-граф на Canvas и scroll-reveal
-import { $ } from "../core/dom.js?v=31";
-import { render } from "../core/render.js?v=31";
+import { $ } from "../core/dom.js?v=32";
+import { render } from "../core/render.js?v=32";
 
 let inside = false;
 let heroRaf = 0;

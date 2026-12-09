@@ -1,18 +1,18 @@
 // Lesson screen: seven parts, quiz with explanations, progressive hints, Python runs
-import { $, esc } from "../core/dom.js?v=31";
-import { head } from "../components/head.js?v=31";
-import { T } from "../i18n/index.js?v=31";
-import { state, session } from "../core/state.js?v=31";
-import { PARTS, XP } from "../data/meta.js?v=31";
-import { MODS } from "../data/modules.js?v=31";
-import { figureHTML } from "../data/figures.js?v=31";
-import { flowHTML, xKnown } from "../components/explain.js?v=31";
-import { isDone, key as skey, save, lessonReady, lessonDone } from "../core/store.js?v=31";
-import { S } from "../core/store.js?v=31";
-import { completePart } from "../core/progress.js?v=31";
-import { hasIDE, getCode } from "../components/ide.js?v=31";
-import { loadPy } from "../core/pyodide.js?v=31";
-import { render } from "../core/render.js?v=31";
+import { $, esc } from "../core/dom.js?v=32";
+import { head } from "../components/head.js?v=32";
+import { T } from "../i18n/index.js?v=32";
+import { state, session } from "../core/state.js?v=32";
+import { PARTS, XP } from "../data/meta.js?v=32";
+import { MODS } from "../data/modules.js?v=32";
+import { figureHTML } from "../data/figures.js?v=32";
+import { flowHTML, xKnown } from "../components/explain.js?v=32";
+import { isDone, key as skey, save, lessonReady, lessonDone } from "../core/store.js?v=32";
+import { S } from "../core/store.js?v=32";
+import { completePart } from "../core/progress.js?v=32";
+import { hasIDE, getCode } from "../components/ide.js?v=32";
+import { loadPy } from "../core/pyodide.js?v=32";
+import { render } from "../core/render.js?v=32";
 
 export function viewLesson() {
   const m = MODS[state.mod];

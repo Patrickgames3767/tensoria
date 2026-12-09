@@ -1,5 +1,5 @@
 // Всплывающее уведомление о зачёте и XP
-import { $ } from "../core/dom.js?v=31";
+import { $ } from "../core/dom.js?v=32";
 
 let toastTimer = 0;
 export function toast(msg) {

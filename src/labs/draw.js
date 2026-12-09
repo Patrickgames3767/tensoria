@@ -1,5 +1,5 @@
 // Canvas helpers for the lab tools: HiDPI context, colour ramps, heat maps, line charts, iso-lines.
-import { clamp } from "./engine/math.js?v=31";
+import { clamp } from "./engine/math.js?v=32";
 
 // fits the canvas to its CSS box (× devicePixelRatio) and returns a cleared 2-D context in CSS pixels
 export function ctx2d(cv) {

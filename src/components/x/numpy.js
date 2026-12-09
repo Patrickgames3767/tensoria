@@ -1,6 +1,6 @@
 // Explainers for the NumPy module: memory, shapes, broadcasting, dot products, statistics. Everything drawn is computed.
 import { XCanvas, XRow, XBtn, XSeg, XSlider, XOut, XNote, XDrag, XBox, XText, XArrow, XCurve, XEASE, XLERP,
-  XG, XB, XW, XD, XM, XR, XGR, XCELL, XLINE, XFMT } from "./base.js?v=31";
+  XG, XB, XW, XD, XM, XR, XGR, XCELL, XLINE, XFMT } from "./base.js?v=32";
 
 // a Python list visits every element; an array applies one instruction to a block of numbers
 export function xRace(host, o) {

@@ -1,5 +1,5 @@
 // Lesson structure, XP prices and academy phases — texts come from i18n
-import { T } from "../i18n/index.js?v=31";
+import { T } from "../i18n/index.js?v=32";
 
 export const PARTS = T.parts;
 export const XP = Object.fromEntries(T.parts.map((p) => [p.id, p.xp]));

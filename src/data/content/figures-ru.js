@@ -1,5 +1,5 @@
 // Подписи фигур урока (русские) — именованный реестр для части «Визуализация»
-import { pixelsHTML } from "./pixels.js?v=31";
+import { pixelsHTML } from "./pixels.js?v=32";
 export const FIGS_RU = {
   matrix: `<div class="fig"><div class="matrix"><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b></div><p class="cap">shape (2, 3) — две строки и три столбца</p></div>`,
   mask: `<div class="fig" data-fig="mask"><div class="cells" data-cells></div><div class="sliders"><label>порог <input type="range" min="0" max="9" step="1" value="4"><b data-n>4</b></label></div><p class="cap" data-cap></p></div>`,

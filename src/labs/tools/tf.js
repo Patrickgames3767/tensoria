@@ -1,11 +1,11 @@
 // Transformer Playground: a character-level transformer with one block of causal multi-head self-attention,
 // trained live by full-batch Adam. The pass over the training windows is computed a slice at a time inside
 // requestAnimationFrame, so the page keeps its frame rate while the model learns.
-import { tfBuild, tfTick, tfPump, tfStep, tfProbs, tfAttend, tfGenerate, tfMinLen, tfMaxChars, tfMaxWindows } from "../engine/tf.js?v=31";
-import { clamp } from "../engine/math.js?v=31";
-import { ctx2d, RAMP_BRONZE, CLASS_A, lineChart } from "../draw.js?v=31";
-import { mk, ctlSlider, ctlSeg, btn, kpis, panel, toolShell, fmt } from "../ui.js?v=31";
-import { T } from "../../i18n/index.js?v=31";
+import { tfBuild, tfTick, tfPump, tfStep, tfProbs, tfAttend, tfGenerate, tfMinLen, tfMaxChars, tfMaxWindows } from "../engine/tf.js?v=32";
+import { clamp } from "../engine/math.js?v=32";
+import { ctx2d, RAMP_BRONZE, CLASS_A, lineChart } from "../draw.js?v=32";
+import { mk, ctlSlider, ctlSeg, btn, kpis, panel, toolShell, fmt } from "../ui.js?v=32";
+import { T } from "../../i18n/index.js?v=32";
 
 const tfSpeeds = [1, 5, 25];            // Adam steps one frame may finish at each speed …
 const tfBudget = [2, 5, 12];            // … within this many milliseconds of work per frame

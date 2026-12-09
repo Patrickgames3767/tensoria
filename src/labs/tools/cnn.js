@@ -1,9 +1,9 @@
 // CNN Visualizer: interactive 2D convolution on 12x12 pixel matrices with editable 3x3 kernels,
 // image upload, step-by-step receptive field scanning, and live feature map.
-import { cnnN, cnnKernels, cnnPresetImage, cnnOutSize, cnnPatchAt, cnnConvolve } from "../engine/cnn.js?v=31";
-import { ctx2d, CLASS_A, CLASS_B } from "../draw.js?v=31";
-import { mk, ctlSelect, ctlSeg, ctlToggle, ctlSlider, btn, kpis, panel, toolShell } from "../ui.js?v=31";
-import { T } from "../../i18n/index.js?v=31";
+import { cnnN, cnnKernels, cnnPresetImage, cnnOutSize, cnnPatchAt, cnnConvolve } from "../engine/cnn.js?v=32";
+import { ctx2d, CLASS_A, CLASS_B } from "../draw.js?v=32";
+import { mk, ctlSelect, ctlSeg, ctlToggle, ctlSlider, btn, kpis, panel, toolShell } from "../ui.js?v=32";
+import { T } from "../../i18n/index.js?v=32";
 
 const cnnMONO = '10px "Geist Mono", ui-monospace, monospace';
 

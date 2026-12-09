@@ -1,5 +1,5 @@
 // MODULE 1 — NumPy & Mathematical Foundations (EN), full content
-import { near, isText } from "../../checks.js?v=31";
+import { near, isText } from "../../checks.js?v=32";
 
 export const M01 = {
   title: "NumPy & Mathematical Foundations", phase: 0, ready: true,

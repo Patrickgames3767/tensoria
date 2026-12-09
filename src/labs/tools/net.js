@@ -1,9 +1,9 @@
 // Network Builder: assemble a small feed-forward network, watch every weight change while it trains and follow one point through the neurons.
-import { makeDataset, splitIndices, accuracyOf } from "../engine/math.js?v=31";
-import { NN_ACTS, nnCreate, nnForward, nnEpoch, nnMap, nnParams, nnResize, nnAddLayer, nnDropLayer } from "../engine/net.js?v=31";
-import { ctx2d, rgba, RAMP_DIVERGE, CLASS_A, CLASS_B, SERIES, heatImage, strokeIso, lineChart } from "../draw.js?v=31";
-import { mk, fmt, ctlSlider, ctlSelect, ctlSeg, ctlNumber, btn, kpis, panel, toolShell } from "../ui.js?v=31";
-import { T } from "../../i18n/index.js?v=31";
+import { makeDataset, splitIndices, accuracyOf } from "../engine/math.js?v=32";
+import { NN_ACTS, nnCreate, nnForward, nnEpoch, nnMap, nnParams, nnResize, nnAddLayer, nnDropLayer } from "../engine/net.js?v=32";
+import { ctx2d, rgba, RAMP_DIVERGE, CLASS_A, CLASS_B, SERIES, heatImage, strokeIso, lineChart } from "../draw.js?v=32";
+import { mk, fmt, ctlSlider, ctlSelect, ctlSeg, ctlNumber, btn, kpis, panel, toolShell } from "../ui.js?v=32";
+import { T } from "../../i18n/index.js?v=32";
 
 const NNN = 84, NNR = 3;                                     // decision-map resolution and half-width of the plotted square
 const NNDS = ["blobs", "moons", "circles", "xor", "spiral"], NNSPEED = [1, 10, 50, 100];

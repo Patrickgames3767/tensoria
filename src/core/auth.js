@@ -1,7 +1,7 @@
 // Supabase auth + progress sync. Loads supabase-js v2 from CDN on first use.
 // Works gracefully without keys: everything stays in localStorage.
-import { SUPABASE_URL, SUPABASE_ANON_KEY, authEnabled } from "./config.js?v=31";
-import { S, save } from "./store.js?v=31";
+import { SUPABASE_URL, SUPABASE_ANON_KEY, authEnabled } from "./config.js?v=32";
+import { S, save } from "./store.js?v=32";
 
 const CDNS = [
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm",
@@ -23,6 +23,9 @@ function setUser(u) {
   const meta = (u && u.user_metadata) || {};
   const full = [meta.full_name, meta.name, meta.global_name].find((x) => typeof x === "string" && x.trim());
   if (full && !S.name) { S.name = full.trim().slice(0, 40); save(); }
+  // фото из профиля провайдера (Google/Discord) — пока пользователь не задал своё
+  const pic = meta.avatar_url || meta.picture;
+  if (pic && !S.avatar) { S.avatar = pic; save(); }
   emit(u);
 }
 function emit(user) { listeners.forEach((fn) => { try { fn(user); } catch (e) {} }); }

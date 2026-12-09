@@ -1,5 +1,5 @@
 // МОДУЛЬ 6 — Математика и нейросети с нуля (RU), полный контент
-import { near, isText } from "../../checks.js?v=31";
+import { near, isText } from "../../checks.js?v=32";
 
 export const M06r = {
   title: "Математика и нейросети с нуля", phase: 2, ready: true,

@@ -1,5 +1,5 @@
 // МОДУЛЬ 1 — NumPy и математический фундамент (RU), полный контент
-import { near, isText } from "../../checks.js?v=31";
+import { near, isText } from "../../checks.js?v=32";
 
 export const M01r = {
   title: "NumPy и математический фундамент", phase: 0, ready: true,

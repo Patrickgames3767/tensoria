@@ -1,10 +1,10 @@
 // "Certificate" screen: the track's result
-import { esc } from "../core/dom.js?v=31";
-import { head } from "../components/head.js?v=31";
-import { T } from "../i18n/index.js?v=31";
-import { MODS } from "../data/modules.js?v=31";
-import { moduleDone, S } from "../core/store.js?v=31";
-import { pad } from "../core/progress.js?v=31";
+import { esc } from "../core/dom.js?v=32";
+import { head } from "../components/head.js?v=32";
+import { T } from "../i18n/index.js?v=32";
+import { MODS } from "../data/modules.js?v=32";
+import { moduleDone, S } from "../core/store.js?v=32";
+import { pad } from "../core/progress.js?v=32";
 
 export function viewCert() {
   const done = MODS.every((_, i) => moduleDone(i));

@@ -1,6 +1,6 @@
 // Dataset Library, Project Lab и достижения — данные приходят из i18n
-import { T } from "../i18n/index.js?v=31";
-import { S, moduleDone } from "../core/store.js?v=31";
+import { T } from "../i18n/index.js?v=32";
+import { S, moduleDone } from "../core/store.js?v=32";
 
 export const DATASETS = T.datasets;
 export const PROJECTS = T.projects;

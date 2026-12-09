@@ -1,5 +1,5 @@
 // Русские UI-строки, фазы академии, библиотека датасетов и проектная лаборатория
-import { LABS_RU } from "./labs-ru.js?v=31";
+import { LABS_RU } from "./labs-ru.js?v=32";
 export const RU = {
   parts: [
     { id: "theory", name: "Теория", text: "Сам материал — от простого к сложному.", xp: 15 },
@@ -184,6 +184,9 @@ export const RU = {
     memberSince: "С нами с", providerGoogle: "Вход через Google", providerDiscord: "Вход через Discord", providerEmail: "Вход по почте",
     verified: "Почта подтверждена", unverified: "Почта не подтверждена — проверьте ящик",
     nameLabel: "Имя", namePh: "Как к вам обращаться?", nameHint: "Показывается в сертификате и в меню аккаунта.",
+    avatarLabel: "Аватар", avatarUpload: "Загрузить фото", avatarRemove: "Удалить фото",
+    avatarHint: "При входе через Google или Discord фото подставляется автоматически. Своё фото хранится только в этом браузере (до 1.2 МБ).",
+    avatarSet: "Аватар обновлён.", avatarRemoved: "Фото удалено.", avatarTooBig: "Файл больше 1.2 МБ — выберите изображение поменьше.", avatarBad: "Не удалось прочитать файл — выберите изображение.",
     save: "Сохранить", saved: "Сохранено.",
     password: "Сменить пароль", curPass: "Текущий пароль", newPass: "Новый пароль, 6+ символов",
     changePass: "Обновить пароль", passChanged: "Пароль обновлён.", passWrong: "Текущий пароль неверен.",

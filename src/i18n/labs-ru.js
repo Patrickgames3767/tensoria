@@ -1,9 +1,9 @@
 // Тексты лабораторной среды (русский): категории, инструменты и все элементы управления
-import { LABS_SAMPLE_RU } from "./labs-sample-ru.js?v=31";
-import { LABS_TF_RU } from "./labs-tf-ru.js?v=31";
-import { LABS_CNN_RU } from "./labs-cnn-ru.js?v=31";
-import { LABS_TENSOR_RU } from "./labs-tensor-ru.js?v=31";
-import { LABS_VEC_RU } from "./labs-vec-ru.js?v=31";
+import { LABS_SAMPLE_RU } from "./labs-sample-ru.js?v=32";
+import { LABS_TF_RU } from "./labs-tf-ru.js?v=32";
+import { LABS_CNN_RU } from "./labs-cnn-ru.js?v=32";
+import { LABS_TENSOR_RU } from "./labs-tensor-ru.js?v=32";
+import { LABS_VEC_RU } from "./labs-vec-ru.js?v=32";
 
 export const LABS_RU = {
   lede: "Интерактивные инструменты. Меняйте параметр и смотрите, как отвечает настоящий алгоритм — каждая кривая здесь считается на лету.",

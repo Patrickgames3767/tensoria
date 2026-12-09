@@ -1,8 +1,8 @@
 // The theory of a lesson as a flow: short statements, each with a live explainer next to it (Russian content only;
 // lessons without `flow` keep the plain text layout). The explainers live in x/*.js and mount into [data-x].
-import { esc } from "../core/dom.js?v=31";
-import { xRace, xDtype, xPhoto, xReshape, xAxes, xBcast, xDotCos, xMatmul, xNorm, xMeanMed, xStd, xArgsort } from "./x/numpy.js?v=31";
-import { xNeuron, xForward, xActiv, xLoss, xDeriv, xBackprop, xTrain } from "./x/nn.js?v=31";
+import { esc } from "../core/dom.js?v=32";
+import { xRace, xDtype, xPhoto, xReshape, xAxes, xBcast, xDotCos, xMatmul, xNorm, xMeanMed, xStd, xArgsort } from "./x/numpy.js?v=32";
+import { xNeuron, xForward, xActiv, xLoss, xDeriv, xBackprop, xTrain } from "./x/nn.js?v=32";
 
 const EXPLAIN = {
   race: xRace, dtype: xDtype, photo: xPhoto, reshape: xReshape, axes: xAxes, bcast: xBcast, dotcos: xDotCos, matmul: xMatmul,

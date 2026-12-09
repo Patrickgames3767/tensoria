@@ -1,6 +1,6 @@
 // Project Lab workspaces: built-in datasets of the browser projects, the Python preamble, the grading checks
 // and the starter files of the projects that run on the student's own machine. No DOM here — the view asks for data.
-import { rng, gauss, makeDataset } from "../labs/engine/math.js?v=31";
+import { rng, gauss, makeDataset } from "../labs/engine/math.js?v=32";
 
 export const PJ_XP = 150;                                   // awarded once, when every check of a browser project passes
 

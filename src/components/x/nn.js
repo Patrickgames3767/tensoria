@@ -1,10 +1,10 @@
 // Explainers for the "Mathematics and neural networks from scratch" module: a neuron, the forward pass,
 // activations, losses, the derivative, the chain rule and a real training loop (the lab engines do the math).
 import { XCanvas, XRow, XBtn, XSeg, XSlider, XOut, XNote, XDrag, XBox, XText, XArrow, XEASE, XLERP,
-  XG, XB, XW, XD, XM, XR, XGR, XCELL, XLINE, XFMT } from "./base.js?v=31";
-import { lineChart, heatImage, CLASS_A, CLASS_B } from "../../labs/draw.js?v=31";
-import { makeDataset, accuracyOf } from "../../labs/engine/math.js?v=31";
-import { nnCreate, nnEpoch, nnMap, nnForward } from "../../labs/engine/net.js?v=31";
+  XG, XB, XW, XD, XM, XR, XGR, XCELL, XLINE, XFMT } from "./base.js?v=32";
+import { lineChart, heatImage, CLASS_A, CLASS_B } from "../../labs/draw.js?v=32";
+import { makeDataset, accuracyOf } from "../../labs/engine/math.js?v=32";
+import { nnCreate, nnEpoch, nnMap, nnForward } from "../../labs/engine/net.js?v=32";
 
 // one neuron: inputs times weights, plus the bias; ReLU cuts the negative half
 export function xNeuron(host, o) {

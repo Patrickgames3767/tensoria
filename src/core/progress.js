@@ -1,13 +1,13 @@
 // XP, уровни, серии, зачёт частей урока и история обучения
-import { S, save, key } from "./store.js?v=31";
-import { state } from "./state.js?v=31";
-import { PARTS } from "../data/meta.js?v=31";
-import { MODS } from "../data/modules.js?v=31";
-import { BADGES, PROJECTS } from "../data/datasets.js?v=31";
-import { PJ_XP } from "../data/projectlabs.js?v=31";
-import { toast } from "../components/toast.js?v=31";
-import { pushProgressSoon } from "./auth.js?v=31";
-import { T } from "../i18n/index.js?v=31";
+import { S, save, key } from "./store.js?v=32";
+import { state } from "./state.js?v=32";
+import { PARTS } from "../data/meta.js?v=32";
+import { MODS } from "../data/modules.js?v=32";
+import { BADGES, PROJECTS } from "../data/datasets.js?v=32";
+import { PJ_XP } from "../data/projectlabs.js?v=32";
+import { toast } from "../components/toast.js?v=32";
+import { pushProgressSoon } from "./auth.js?v=32";
+import { T } from "../i18n/index.js?v=32";
 
 export const LEVEL_STEP = 730; // ~6 полных уроков на уровень, максимум 12
 export function level() { return Math.min(12, Math.floor(S.xp / LEVEL_STEP) + 1); }

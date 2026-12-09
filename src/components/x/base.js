@@ -1,6 +1,6 @@
 // Toolkit for the lesson explainers: a canvas, tweens, small controls, read-outs and drawing helpers.
 // An explainer is a function (host, o) that builds its controls and paints real numbers on a canvas.
-import { ctx2d } from "../../labs/draw.js?v=31";
+import { ctx2d } from "../../labs/draw.js?v=32";
 
 export const XG = "#E8C15A", XB = "#7FA7D8", XW = "#FAFAFA", XD = "#71717A", XM = "#A1A1AA", XR = "#F0946A", XGR = "#7FD88F";
 export const XCELL = "#17171A", XLINE = "#2E2E32";

@@ -1,9 +1,9 @@
 // "Dataset Library" screen: real datasets with categories, licenses and sources
-import { esc } from "../core/dom.js?v=31";
-import { head } from "../components/head.js?v=31";
-import { T } from "../i18n/index.js?v=31";
-import { DATASETS, DATA_CATS } from "../data/datasets.js?v=31";
-import { state } from "../core/state.js?v=31";
+import { esc } from "../core/dom.js?v=32";
+import { head } from "../components/head.js?v=32";
+import { T } from "../i18n/index.js?v=32";
+import { DATASETS, DATA_CATS } from "../data/datasets.js?v=32";
+import { state } from "../core/state.js?v=32";
 
 export function viewData() {
   const cat = state.dcat || 0;

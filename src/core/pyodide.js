@@ -1,6 +1,6 @@
 // Pyodide (Python in the browser) loading with a cached promise and a CDN fallback chain
-import { T } from "../i18n/index.js?v=31";
-import { loadScript } from "./cdn.js?v=31";
+import { T } from "../i18n/index.js?v=32";
+import { loadScript } from "./cdn.js?v=32";
 
 const PYODIDE_CDNS = [
   "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/",

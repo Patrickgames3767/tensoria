@@ -1,9 +1,9 @@
 // Lab environment texts (English): categories, instruments and every control of every tool
-import { LABS_SAMPLE_EN } from "./labs-sample-en.js?v=31";
-import { LABS_TF_EN } from "./labs-tf-en.js?v=31";
-import { LABS_CNN_EN } from "./labs-cnn-en.js?v=31";
-import { LABS_TENSOR_EN } from "./labs-tensor-en.js?v=31";
-import { LABS_VEC_EN } from "./labs-vec-en.js?v=31";
+import { LABS_SAMPLE_EN } from "./labs-sample-en.js?v=32";
+import { LABS_TF_EN } from "./labs-tf-en.js?v=32";
+import { LABS_CNN_EN } from "./labs-cnn-en.js?v=32";
+import { LABS_TENSOR_EN } from "./labs-tensor-en.js?v=32";
+import { LABS_VEC_EN } from "./labs-vec-en.js?v=32";
 
 export const LABS_EN = {
   lede: "Interactive instruments. Change a parameter and watch the real algorithm answer — every curve here is computed live.",

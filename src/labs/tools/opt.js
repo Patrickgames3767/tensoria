@@ -1,10 +1,10 @@
 // Optimizer Lab: SGD, Momentum and Adam on real loss landscapes — 3-D terrain, contour map, loss curve.
 // Several runs can share one picture, so optimizers and learning rates are compared side by side.
-import { LANDS, sampleLand, makeOpt, stepRun } from "../engine/opt.js?v=31";
-import { clamp, gridAt, clipSeg } from "../engine/math.js?v=31";
-import { ctx2d, RAMP_BRONZE, heatImage, strokeIso, lineChart, SERIES } from "../draw.js?v=31";
-import { mk, ctlSlider, ctlSelect, ctlSeg, ctlNumber, btn, kpis, panel, toolShell, fmt } from "../ui.js?v=31";
-import { T } from "../../i18n/index.js?v=31";
+import { LANDS, sampleLand, makeOpt, stepRun } from "../engine/opt.js?v=32";
+import { clamp, gridAt, clipSeg } from "../engine/math.js?v=32";
+import { ctx2d, RAMP_BRONZE, heatImage, strokeIso, lineChart, SERIES } from "../draw.js?v=32";
+import { mk, ctlSlider, ctlSelect, ctlSeg, ctlNumber, btn, kpis, panel, toolShell, fmt } from "../ui.js?v=32";
+import { T } from "../../i18n/index.js?v=32";
 
 const N = 121;            // heat-map grid per axis
 const GAMMA = 0.35;       // power-law colour scale: the valley stays readable when the loss spans decades

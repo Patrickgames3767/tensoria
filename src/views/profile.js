@@ -1,13 +1,13 @@
 // "Profile & settings": аккаунт, имя, пароль, язык, экспорт/импорт и сброс прогресса
-import { $, esc } from "../core/dom.js?v=31";
-import { head } from "../components/head.js?v=31";
-import { T, LANG } from "../i18n/index.js?v=31";
-import { S, save, resetProgress, allParts, lessonDone, initials } from "../core/store.js?v=31";
-import { MODS } from "../data/modules.js?v=31";
-import { level } from "../core/progress.js?v=31";
-import { getUser, changePassword, pushProgress, pushProgressSoon } from "../core/auth.js?v=31";
-import { toast } from "../components/toast.js?v=31";
-import { render } from "../core/render.js?v=31";
+import { $, esc } from "../core/dom.js?v=32";
+import { head } from "../components/head.js?v=32";
+import { T, LANG } from "../i18n/index.js?v=32";
+import { S, save, resetProgress, allParts, lessonDone, initials, avatarFor } from "../core/store.js?v=32";
+import { MODS } from "../data/modules.js?v=32";
+import { level } from "../core/progress.js?v=32";
+import { getUser, changePassword, pushProgress, pushProgressSoon } from "../core/auth.js?v=32";
+import { toast } from "../components/toast.js?v=32";
+import { render } from "../core/render.js?v=32";
 
 export function viewProfile() {
   const P = T.profile, user = getUser();
@@ -28,8 +28,11 @@ export function viewProfile() {
     since ? P.memberSince + " " + since : ""
   ].filter(Boolean).map((c) => `<span>${esc(c)}</span>`).join("");
 
+  const photo = avatarFor(user);
+  const init = initials(name || (user && user.email) || "?");
+  const heroAv = `<span class="avatar pf-big${photo ? " photo" : ""}" data-init="${esc(init)}">${photo ? `<img src="${esc(photo)}" alt="" onerror="this.parentNode.textContent=this.parentNode.dataset.init">` : esc(init)}</span>`;
   const hero = `<div class="pf-hero">
-    <span class="avatar pf-big">${esc(initials(name || (user && user.email) || "?"))}</span>
+    ${heroAv}
     <div class="pf-id"><h2>${esc(name || (user && user.email) || P.local)}</h2>${user && user.email && name && name !== user.email ? `<div class="pf-email">${esc(user.email)}</div>` : ""}<div class="techchips">${chips}</div></div>
     ${user ? "" : `<div class="pf-cta"><button class="primary" type="button" data-go="auth">${esc(P.signIn)}</button><button class="ghost" type="button" data-go="auth" data-mode="up">${esc(P.create)}</button></div>`}
   </div>` + (user ? "" : `<p class="pf-guest">${esc(P.guest)}</p>`);
@@ -46,6 +49,15 @@ export function viewProfile() {
   const nameCard = `<div class="mcard pf-card"><h4>${esc(P.nameLabel)}</h4>
     <div class="pf-inline">${field("pfName", P.yourName, P.namePh, "text", name)}<button class="primary" type="button" data-go="pf-saveName">${esc(P.save)}</button></div>
     <p class="pf-hint">${esc(P.nameHint)}</p><p class="msg" id="pfMsg" aria-live="polite"></p></div>`;
+
+  const avCard = `<div class="mcard pf-card"><h4>${esc(P.avatarLabel)}</h4>
+    <div class="pf-avatrow">${heroAv}
+      <div class="pf-stack">
+        <label class="pf-file"><input type="file" id="pfAvFile" accept="image/*" onchange="window.__tensoriaAv(this)"><span>${esc(P.avatarUpload)}</span></label>
+        <button class="ghost" type="button" data-go="pf-avClear">${esc(P.avatarRemove)}</button>
+      </div>
+    </div>
+    <p class="pf-hint">${esc(P.avatarHint)}</p><p class="msg" id="pfAvMsg" aria-live="polite"></p></div>`;
 
   const passCard = withPassword
     ? `<div class="mcard pf-card"><h4>${esc(P.password)}</h4>
@@ -71,10 +83,25 @@ export function viewProfile() {
   </div>`;
 
   return head(P.account, P.title, P.lede) + hero + stats +
-    `<div class="pf-grid"><div class="pf-col">${nameCard}${passCard}${signOutCard}</div><div class="pf-col">${langCard}${dataCard}</div></div>`;
+    `<div class="pf-grid"><div class="pf-col">${nameCard}${avCard}${passCard}${signOutCard}</div><div class="pf-col">${langCard}${dataCard}</div></div>`;
 }
 
 function say(id, text, ok) { const m = $(id); if (m) { m.textContent = text; m.className = "msg " + (ok ? "ok" : "bad"); } }
+
+// загрузка своего аватара: файл читается в dataURL и сохраняется в профиль
+window.__tensoriaAv = (input) => {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const P = T.profile;
+  const msg = document.getElementById("pfAvMsg");
+  const fail = (t) => { if (msg) { msg.textContent = t; msg.className = "msg bad"; } };
+  if (!/^image\//.test(f.type)) { fail(P.avatarBad); return; }
+  if (f.size > 1200 * 1024) { fail(P.avatarTooBig); return; }
+  const r = new FileReader();
+  r.onload = () => { S.avatar = String(r.result); save(); pushProgressSoon(); render(); toast(P.avatarSet); };
+  r.onerror = () => fail(P.avatarBad);
+  r.readAsDataURL(f);
+};
 
 // действия кнопок страницы (роутер передаёт сюда всё, что начинается с pf-)
 export async function profileAction(kind, btn) {
@@ -83,6 +110,9 @@ export async function profileAction(kind, btn) {
     S.name = $("pfName").value.trim().slice(0, 40);
     save(); pushProgressSoon(); render();
     toast(P.saved);
+  } else if (kind === "avClear") {
+    S.avatar = ""; save(); pushProgressSoon(); render();
+    toast(P.avatarRemoved);
   } else if (kind === "pass") {
     const cur = $("pfCur").value, next = $("pfNew").value;
     if (next.length < 6) { say("pfPassMsg", P.passShort, false); return; }

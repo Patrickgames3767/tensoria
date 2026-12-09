@@ -1,13 +1,13 @@
 // "Progress" screen — My Learning: continue card, stats, phases, achievements, history
-import { esc } from "../core/dom.js?v=31";
-import { head } from "../components/head.js?v=31";
-import { meter } from "../components/meter.js?v=31";
-import { T } from "../i18n/index.js?v=31";
-import { PHASES } from "../data/meta.js?v=31";
-import { BADGES } from "../data/datasets.js?v=31";
-import { MODS } from "../data/modules.js?v=31";
-import { S, allParts, partCount, isDone, lessonDone, lessonReady, lessonUnlocked } from "../core/store.js?v=31";
-import { level } from "../core/progress.js?v=31";
+import { esc } from "../core/dom.js?v=32";
+import { head } from "../components/head.js?v=32";
+import { meter } from "../components/meter.js?v=32";
+import { T } from "../i18n/index.js?v=32";
+import { PHASES } from "../data/meta.js?v=32";
+import { BADGES } from "../data/datasets.js?v=32";
+import { MODS } from "../data/modules.js?v=32";
+import { S, allParts, partCount, isDone, lessonDone, lessonReady, lessonUnlocked } from "../core/store.js?v=32";
+import { level } from "../core/progress.js?v=32";
 
 function findNext() {
   // первый доступный незакрытый урок по порядку трека

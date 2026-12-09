@@ -1,19 +1,19 @@
 // Навигация: диспетчер кликов по data-go, переходы между экранами и частями
-import { state, session } from "./state.js?v=31";
-import { PARTS, XP } from "../data/meta.js?v=31";
-import { MODS } from "../data/modules.js?v=31";
-import { isDone, lessonUnlocked, lessonReady, moduleDone } from "./store.js?v=31";
-import { completePart } from "./progress.js?v=31";
-import { render } from "./render.js?v=31";
-import { runCode, onOpt, revealHint } from "../views/lesson.js?v=31";
-import { resetIDE, copyCode } from "../components/ide.js?v=31";
-import { saveProjectCode, runProject, selectStage, toggleStage, downloadStarter, submitProject } from "../views/portfolio.js?v=31";
-import { PROJECTS } from "../data/datasets.js?v=31";
-import { profileAction } from "../views/profile.js?v=31";
-import { switchLang } from "../components/sidebar.js?v=31";
-import { enterApp, exitApp, isInside } from "../views/intro.js?v=31";
-import { toast } from "../components/toast.js?v=31";
-import { T } from "../i18n/index.js?v=31";
+import { state, session } from "./state.js?v=32";
+import { PARTS, XP } from "../data/meta.js?v=32";
+import { MODS } from "../data/modules.js?v=32";
+import { isDone, lessonUnlocked, lessonReady, moduleDone } from "./store.js?v=32";
+import { completePart } from "./progress.js?v=32";
+import { render } from "./render.js?v=32";
+import { runCode, onOpt, revealHint } from "../views/lesson.js?v=32";
+import { resetIDE, copyCode } from "../components/ide.js?v=32";
+import { saveProjectCode, runProject, selectStage, toggleStage, downloadStarter, submitProject } from "../views/portfolio.js?v=32";
+import { PROJECTS } from "../data/datasets.js?v=32";
+import { profileAction } from "../views/profile.js?v=32";
+import { switchLang } from "../components/sidebar.js?v=32";
+import { enterApp, exitApp, isInside } from "../views/intro.js?v=32";
+import { toast } from "../components/toast.js?v=32";
+import { T } from "../i18n/index.js?v=32";
 
 export function advance() {
   if (state.part < PARTS.length - 1) { state.part++; render(); return; }

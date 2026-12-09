@@ -1,5 +1,5 @@
 // Interactive lesson widgets: the mask filter and the neuron with sliders
-import { T } from "../i18n/index.js?v=31";
+import { T } from "../i18n/index.js?v=32";
 
 export function bindFigs() {
   document.querySelectorAll("[data-fig=mask]").forEach((box) => {
