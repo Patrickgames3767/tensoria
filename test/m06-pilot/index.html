@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Как сеть учится · Tensoria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./pilot.css">
+</head>
+<body>
+  <header class="top">
+    <div><a href="./" class="brand">tensoria<span>_</span></a><span class="module">Модуль 6 · пилот</span></div>
+    <button class="quiet" type="button" id="reset">Сбросить пилот</button>
+  </header>
+  <main>
+    <nav id="route" aria-label="Станции миссии"></nav>
+    <div id="mission"></div>
+  </main>
+  <dialog id="reset-dialog">
+    <form method="dialog">
+      <h2>Начать заново?</h2>
+      <p>Настройки станций и код этого пилота будут удалены.</p>
+      <div class="actions"><button value="cancel" autofocus>Отмена</button><button class="primary" value="reset">Сбросить</button></div>
+    </form>
+  </dialog>
+  <noscript>Для интерактивного пилота нужен JavaScript.</noscript>
+  <script>window.TENSORIA_LANG = "ru";</script>
+  <script type="module" src="./pilot.js"></script>
+</body>
+</html>

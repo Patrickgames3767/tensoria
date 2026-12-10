@@ -2,7 +2,7 @@
 import { esc } from "../core/dom.js?v=32";
 import { head } from "../components/head.js?v=32";
 import { meter } from "../components/meter.js?v=32";
-import { T } from "../i18n/index.js?v=34";
+import { T, LANG } from "../i18n/index.js?v=34";
 import { PARTS, PHASES, ROMAN } from "../data/meta.js?v=34";
 import { MODS } from "../data/modules.js?v=34";
 import { state } from "../core/state.js?v=34";
@@ -40,9 +40,15 @@ export function viewModule() {
       `<div class="mcard"><h4>${T.ui.prereqs}</h4><ul>${(m.prereqs || []).map((o) => `<li>${esc(o)}</li>`).join("")}</ul></div>` +
       `<div class="mcard"><h4>${T.ui.techUsed}</h4><div class="techchips">${(m.tech || []).map((t) => `<span>${esc(t)}</span>`).join("")}</div></div>` +
       (m.project ? `<div class="mcard"><h4>${T.ui.moduleProject}</h4><ul><li><b style="color:#f4f6f8">${esc(m.project.name)}</b> — ${esc(m.project.desc)}</li></ul>${projectLink}</div>` : "");
+  const pilot = LANG === "ru" && state.mod === 5
+    ? `<a class="lrow" href="../m06-pilot/" style="text-decoration:none">
+        <span class="lidx" aria-hidden="true">→</span>
+        <span class="lbody"><b>Как сеть учится</b><span>Интерактивный маршрут · 5 станций с проверкой на Python</span></span>
+      </a>`
+    : "";
   const ph = PHASES[m.phase] || PHASES[0];
   return `<button class="back" type="button" data-go="program">${T.ui.backProgram}</button>` +
     head(T.ui.moduleOf(state.mod + 1) + " · " + T.ui.phaseN(ROMAN[m.phase], ph.name), m.title, m.about) +
     `<p class="sub">${T.ui.lessonsPlural(m.lessons.length)} · ${T.ui.ofParts(c.done, c.total)}</p>` +
-    `<div class="mgrid"><div>${lessons}</div><aside class="mside">${side}</aside></div>`;
+    `<div class="mgrid"><div>${pilot}${lessons}</div><aside class="mside">${side}</aside></div>`;
 }
