@@ -1,20 +1,11 @@
-// MODULE 4 — Machine Learning Fundamentals (EN) — manifest, content in preparation
+import { mlBasics } from "../ml-basics.js?v=34";
 export const M04 = {
-  title: "Machine Learning Fundamentals", phase: 1, ready: false, prereq: [0, 1],
+  title: "Machine Learning Fundamentals", phase: 1, ready: true, prereq: [0, 1],
   blurb: "The first model: features, losses, gradients, validation",
   about: "How does a program learn from examples? This module builds the theory honestly: features and labels, loss functions, gradient descent as a learning rule, and the train/test discipline that keeps metrics honest — then your first scikit-learn models.",
-  outcomes: ["Frame any problem as X and y", "Understand how loss + gradients = learning", "Train linear models and kNN with scikit-learn", "Validate honestly with train/test splits", "Read precision, recall and confusion matrices"],
-  prereqs: ["NumPy statistics", "Pandas basics", "The derivative as a slope"],
+  outcomes: ["Choose available features and a target", "Calculate a gradient descent update", "Fit linear regression in scikit-learn", "Evaluate a model on held-out data", "Interpret precision and recall"],
+  prereqs: ["NumPy statistics", "Pandas basics"],
   tech: ["scikit-learn", "NumPy", "pandas"],
-  project: { name: "House Price Prediction", desc: "The classic regression: clean features, train, validate and honestly report a model on real housing data." },
-  lessons: [
-    { title: "Introduction to ML", blurb: "Features, labels, tasks — the vocabulary" },
-    { title: "How Machines Learn", blurb: "Loss, gradients and the learning loop" },
-    { title: "Linear Regression", blurb: "Fit a line — by hand and by sklearn" },
-    { title: "Loss Functions", blurb: "MSE, MAE and what they optimize" },
-    { title: "Gradient Descent", blurb: "The learning rule behind every model" },
-    { title: "First Model with Scikit-learn", blurb: "The fit/predict/predict workflow" },
-    { title: "Classification", blurb: "kNN, decision boundaries, logistic regression" },
-    { title: "Model Evaluation", blurb: "Train/test, cross-validation, confusion matrix" }
-  ]
+  project: { name: "Drying Time Prediction", desc: "Fit a regression model and compare it with a constant predictor on held-out observations." },
+  lessons: mlBasics(false)
 };

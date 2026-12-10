@@ -1,13 +1,13 @@
 // "Profile & settings": аккаунт, имя, пароль, язык, экспорт/импорт и сброс прогресса
 import { $, esc } from "../core/dom.js?v=32";
 import { head } from "../components/head.js?v=32";
-import { T, LANG } from "../i18n/index.js?v=32";
-import { S, save, resetProgress, allParts, lessonDone, initials, avatarFor } from "../core/store.js?v=32";
-import { MODS } from "../data/modules.js?v=32";
-import { level } from "../core/progress.js?v=32";
-import { getUser, changePassword, pushProgress, pushProgressSoon } from "../core/auth.js?v=32";
+import { T, LANG } from "../i18n/index.js?v=34";
+import { S, save, resetProgress, allParts, lessonDone, initials, avatarFor } from "../core/store.js?v=34";
+import { MODS } from "../data/modules.js?v=34";
+import { level } from "../core/progress.js?v=34";
+import { getUser, changePassword, pushProgress, pushProgressSoon } from "../core/auth.js?v=34";
 import { toast } from "../components/toast.js?v=32";
-import { render } from "../core/render.js?v=32";
+import { render } from "../core/render.js?v=34";
 
 export function viewProfile() {
   const P = T.profile, user = getUser();

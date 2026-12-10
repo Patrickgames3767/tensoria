@@ -1,12 +1,12 @@
 // "Labs" screen: the lab environment — six categories of interactive instruments,
 // plus the Python labs and challenges of the course inside their own category
 import { esc } from "../core/dom.js?v=32";
-import { T } from "../i18n/index.js?v=32";
-import { MODS } from "../data/modules.js?v=32";
-import { XP, PARTS } from "../data/meta.js?v=32";
-import { state } from "../core/state.js?v=32";
-import { lessonReady, lessonUnlocked, isDone } from "../core/store.js?v=32";
-import { toolKnown } from "../labs/index.js?v=32";
+import { T } from "../i18n/index.js?v=34";
+import { MODS } from "../data/modules.js?v=34";
+import { XP, PARTS } from "../data/meta.js?v=34";
+import { state } from "../core/state.js?v=34";
+import { lessonReady, lessonUnlocked, isDone } from "../core/store.js?v=34";
+import { toolKnown } from "../labs/index.js?v=34";
 
 const PART_IX = Object.fromEntries(PARTS.map((p, i) => [p.id, i]));
 // the lab category each module's Python labs belong to (module number → category id)
@@ -25,7 +25,7 @@ export function viewLabs() {
 // the open instrument: a slim header and the tool itself (mounted by labs/index.js)
 function toolFrame(tool, cat) {
   return `<div class="lab-top">
-      <button class="back" type="button" data-go="labs">${esc(T.labs.back)}</button>
+      <button class="back" type="button" data-go="${esc(state.labReturn || "labs")}">${esc(state.labReturn ? T.ui.backLesson : T.labs.back)}</button>
       <div class="lab-title"><span class="chip">${esc(cat.name)}</span><h1 class="page" id="viewTitle" tabindex="-1">${esc(tool.name)}</h1></div>
       <p class="lab-blurb">${esc(tool.blurb)}</p>
     </div>
@@ -66,7 +66,7 @@ function course(catId) {
         if (!block) return;
         const pi = PART_IX[id], locked = !lessonUnlocked(mi, li), done = isDone(mi, li, pi);
         rows += `<button class="cl-row ${locked ? "lock" : ""}" type="button" data-go="part-${mi}-${li}-${pi}">
-          <b>${esc(ls.title)}</b><span class="chip">${esc(T.parts[pi].name)}${block.runnable === false ? " · " + esc(T.ui.lessonStatus[4]) : ""}</span>
+          <b>${esc(ls.title)}</b><span class="chip">${esc(T.parts[pi].name)}${block.local ? " · " + esc(T.ui.localSetup) : block.runnable === false ? " · " + esc(T.ui.lessonStatus[4]) : ""}</span>
           <span class="meta">${done ? T.ui.doneWord : "+" + XP[id] + " XP"}</span></button>`;
       });
     });

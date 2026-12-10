@@ -1,7 +1,7 @@
 // Supabase auth + progress sync. Loads supabase-js v2 from CDN on first use.
 // Works gracefully without keys: everything stays in localStorage.
 import { SUPABASE_URL, SUPABASE_ANON_KEY, authEnabled } from "./config.js?v=32";
-import { S, save } from "./store.js?v=32";
+import { S, save } from "./store.js?v=34";
 
 const CDNS = [
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm",

@@ -1,10 +1,10 @@
 // Верхняя шапка приложения: активный раздел, XP/уровень/серия и меню аккаунта
 import { $, esc } from "../core/dom.js?v=32";
-import { state } from "../core/state.js?v=32";
-import { S, displayName, initials, avatarFor } from "../core/store.js?v=32";
-import { level } from "../core/progress.js?v=32";
-import { getUser } from "../core/auth.js?v=32";
-import { T, otherLang } from "../i18n/index.js?v=32";
+import { state } from "../core/state.js?v=34";
+import { S, displayName, initials, avatarFor } from "../core/store.js?v=34";
+import { level } from "../core/progress.js?v=34";
+import { getUser } from "../core/auth.js?v=34";
+import { T, otherLang } from "../i18n/index.js?v=34";
 
 export function paintChrome() {
   document.querySelectorAll(".topnav nav button").forEach((b) => {

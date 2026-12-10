@@ -1,13 +1,13 @@
 // Entry point: event wiring, hotkeys, restore-after-language-switch
-import { state } from "./core/state.js?v=32";
-import { render } from "./core/render.js?v=32";
-import { onClick } from "./core/router.js?v=32";
-import { setRunHandler } from "./components/ide.js?v=32";
-import { runCode } from "./views/lesson.js?v=32";
-import { runProject, saveProjectCode } from "./views/portfolio.js?v=32";
-import { enterApp, isInside } from "./views/intro.js?v=32";
-import { mountAuthUI } from "./components/auth-ui.js?v=32";
-import { onAuthChange } from "./core/auth.js?v=32";
+import { state } from "./core/state.js?v=34";
+import { render } from "./core/render.js?v=34";
+import { onClick } from "./core/router.js?v=34";
+import { setRunHandler } from "./components/ide.js?v=34";
+import { runCode } from "./views/lesson.js?v=34";
+import { runProject, saveProjectCode } from "./views/portfolio.js?v=34";
+import { enterApp, isInside } from "./views/intro.js?v=34";
+import { mountAuthUI } from "./components/auth-ui.js?v=34";
+import { onAuthChange } from "./core/auth.js?v=34";
 
 // Ctrl + Enter in the editor: a lesson lab or an open project
 setRunHandler(() => (state.view === "portfolio" && state.project >= 0 ? runProject() : runCode()));

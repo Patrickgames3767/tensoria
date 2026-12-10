@@ -4,7 +4,7 @@ import { smpBuild, smpDist, smpApply, smpSample, smpEntropy, smpCutMass, smpSTAR
 import { rng } from "../engine/math.js?v=32";
 import { ctx2d, lineChart } from "../draw.js?v=32";
 import { mk, ctlSlider, ctlSeg, btn, kpis, panel, toolShell } from "../ui.js?v=32";
-import { T } from "../../i18n/index.js?v=32";
+import { T } from "../../i18n/index.js?v=34";
 
 const smpBARS = 24;                 // candidates drawn in the next-word chart
 const smpHOLD = 0.42;               // share of a word's interval in which the chosen bar is outlined before it lands

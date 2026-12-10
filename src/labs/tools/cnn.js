@@ -3,7 +3,7 @@
 import { cnnN, cnnKernels, cnnPresetImage, cnnOutSize, cnnPatchAt, cnnConvolve } from "../engine/cnn.js?v=32";
 import { ctx2d, CLASS_A, CLASS_B } from "../draw.js?v=32";
 import { mk, ctlSelect, ctlSeg, ctlToggle, ctlSlider, btn, kpis, panel, toolShell } from "../ui.js?v=32";
-import { T } from "../../i18n/index.js?v=32";
+import { T } from "../../i18n/index.js?v=34";
 
 const cnnMONO = '10px "Geist Mono", ui-monospace, monospace';
 

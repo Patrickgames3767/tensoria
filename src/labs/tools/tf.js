@@ -5,7 +5,7 @@ import { tfBuild, tfTick, tfPump, tfStep, tfProbs, tfAttend, tfGenerate, tfMinLe
 import { clamp } from "../engine/math.js?v=32";
 import { ctx2d, RAMP_BRONZE, CLASS_A, lineChart } from "../draw.js?v=32";
 import { mk, ctlSlider, ctlSeg, btn, kpis, panel, toolShell, fmt } from "../ui.js?v=32";
-import { T } from "../../i18n/index.js?v=32";
+import { T } from "../../i18n/index.js?v=34";
 
 const tfSpeeds = [1, 5, 25];            // Adam steps one frame may finish at each speed …
 const tfBudget = [2, 5, 12];            // … within this many milliseconds of work per frame

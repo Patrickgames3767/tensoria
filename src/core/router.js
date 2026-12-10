@@ -1,24 +1,28 @@
 // Навигация: диспетчер кликов по data-go, переходы между экранами и частями
-import { state, session } from "./state.js?v=32";
-import { PARTS, XP } from "../data/meta.js?v=32";
-import { MODS } from "../data/modules.js?v=32";
-import { isDone, lessonUnlocked, lessonReady, moduleDone } from "./store.js?v=32";
-import { completePart } from "./progress.js?v=32";
-import { render } from "./render.js?v=32";
-import { runCode, onOpt, revealHint } from "../views/lesson.js?v=32";
-import { resetIDE, copyCode } from "../components/ide.js?v=32";
-import { saveProjectCode, runProject, selectStage, toggleStage, downloadStarter, submitProject } from "../views/portfolio.js?v=32";
-import { PROJECTS } from "../data/datasets.js?v=32";
-import { profileAction } from "../views/profile.js?v=32";
-import { switchLang } from "../components/sidebar.js?v=32";
-import { enterApp, exitApp, isInside } from "../views/intro.js?v=32";
+import { state, session } from "./state.js?v=34";
+import { PARTS, XP } from "../data/meta.js?v=34";
+import { MODS } from "../data/modules.js?v=34";
+import { isDone, lessonUnlocked, lessonReady, moduleDone } from "./store.js?v=34";
+import { completePart } from "./progress.js?v=34";
+import { render } from "./render.js?v=34";
+import { runCode, onOpt, revealHint, verifyLocalExercise } from "../views/lesson.js?v=34";
+import { resetIDE, copyCode } from "../components/ide.js?v=34";
+import { saveProjectCode, runProject, selectStage, toggleStage, downloadStarter, submitProject } from "../views/portfolio.js?v=34";
+import { PROJECTS } from "../data/datasets.js?v=34";
+import { profileAction } from "../views/profile.js?v=34";
+import { switchLang } from "../components/sidebar.js?v=34";
+import { enterApp, exitApp, isInside } from "../views/intro.js?v=34";
 import { toast } from "../components/toast.js?v=32";
-import { T } from "../i18n/index.js?v=32";
+import { T } from "../i18n/index.js?v=34";
 
 export function advance() {
   if (state.part < PARTS.length - 1) { state.part++; render(); return; }
   const lessons = MODS[state.mod].lessons;
-  if (state.lesson < lessons.length - 1) { state.lesson++; state.part = 0; render(); return; }
+  const next = state.lesson + 1;
+  if (next < lessons.length && lessonReady(state.mod, next) && lessonUnlocked(state.mod, next)) {
+    openLesson(state.mod, next);
+    return;
+  }
   state.view = "module";
   render();
 }
@@ -31,7 +35,8 @@ export function openLesson(mi, li) {
 function tryLesson(mi, li) {
   if (!lessonReady(mi, li)) { toast(T.ui.inPrepToast); return; }
   if (!lessonUnlocked(mi, li)) { toast(T.ui.lockedToast); return; }
-  if (!isInside()) { state.view = "lesson"; state.mod = mi; state.lesson = li; enterApp(); } else openLesson(mi, li);
+  if (!isInside()) { state.view = "lesson"; state.mod = mi; state.lesson = li; state.part = 0; enterApp(); } else openLesson(mi, li);
+  return true;
 }
 // the auth window lets a guest or a freshly signed-in user in
 document.addEventListener("tensoria:enter", () => { if (!isInside()) enterApp(); });
@@ -59,6 +64,7 @@ export function onClick(e) {
   }
   if (v === "next") { advance(); return; }
   if (v === "run") { runCode(); return; }
+  if (v === "verify-local") { verifyLocalExercise(); return; }
   if (v === "reset") { resetIDE(); return; }
   if (v === "copycode") { copyCode(); return; }
   // Project Lab workspace
@@ -76,13 +82,24 @@ export function onClick(e) {
     return;
   }
   if (v === "program" || v === "progress" || v === "labs" || v === "datasets" || v === "portfolio" || v === "cert" || v === "profile") {
-    if (v === "labs") state.lab = "";
+    if (v === "labs") { state.lab = ""; state.labReturn = ""; }
     if (v === "portfolio") state.project = -1;
     state.view = v; if (isInside()) render(); else enterApp(); return;
   }
   // lab environment: category of the lab list, or an instrument opened in its own workspace
   if (v.startsWith("labcat-")) { state.labcat = T.labs.cats[+v.slice(7)].id; state.lab = ""; state.view = "labs"; if (isInside()) render(); else enterApp(); return; }
-  if (v.startsWith("lab-")) { state.lab = v.slice(4); state.view = "labs"; if (isInside()) render(); else enterApp(); return; }
+  if (v.startsWith("lab-") || v.startsWith("lesson-tool-")) {
+    const fromLesson = v.startsWith("lesson-tool-") && state.view === "lesson";
+    const id = v.slice(fromLesson ? "lesson-tool-".length : "lab-".length);
+    const tool = T.labs.toolList.find((entry) => entry.id === id);
+    if (!tool) return;
+    state.labReturn = fromLesson ? `part-${state.mod}-${state.lesson}-${state.part}` : "";
+    state.labcat = tool.cat;
+    state.lab = id;
+    state.view = "labs";
+    if (isInside()) render(); else enterApp();
+    return;
+  }
   // Project Lab: a project opens in its own workspace once its module is finished
   if (v.startsWith("project-")) {
     const p = PROJECTS[+v.slice(8)];
@@ -97,8 +114,7 @@ export function onClick(e) {
   }
   if (v.startsWith("part-")) {
     const [mi, li, pi] = v.slice(5).split("-").map(Number);
-    tryLesson(mi, li);
-    if (state.view === "lesson") { state.part = pi; render(); }
+    if (PARTS[pi] && tryLesson(mi, li)) { state.part = pi; render(); }
     return;
   }
   if (v.startsWith("step-")) {

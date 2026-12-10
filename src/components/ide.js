@@ -1,7 +1,7 @@
 // IDE: Monaco (VS Code editor) with the tensoria theme; falls back to a plain textarea
 import { $ } from "../core/dom.js?v=32";
-import { session } from "../core/state.js?v=32";
-import { T } from "../i18n/index.js?v=32";
+import { session } from "../core/state.js?v=34";
+import { T } from "../i18n/index.js?v=34";
 import { loadScript } from "../core/cdn.js?v=32";
 import { toast } from "./toast.js?v=32";
 

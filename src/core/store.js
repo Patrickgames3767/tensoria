@@ -1,6 +1,6 @@
 // Персистентный прогресс ученика (localStorage), счётчики и разблокировка уроков
-import { PARTS } from "../data/meta.js?v=32";
-import { MODS } from "../data/modules.js?v=32";
+import { PARTS } from "../data/meta.js?v=34";
+import { MODS } from "../data/modules.js?v=34";
 
 export let S = { done: {}, xp: 0, streak: 0, last: "", badges: [], quiz: {}, log: [], name: "", avatar: "", projects: {} };
 try {
@@ -45,11 +45,13 @@ export function moduleDone(mi) { return MODS[mi].lessons.every((_, li) => lesson
 // Урок готов к показу (контент написан)
 export function lessonReady(mi, li) {
   const m = MODS[mi];
-  return m.ready !== false && m.lessons[li] && !!m.lessons[li].theory;
+  return Boolean(m?.lessons[li]?.theory);
 }
 // Модуль открыт, когда завершены все предыдущие ГОТОВЫЕ модули трека
 // (модули «в подготовке» не блокируют движение вперёд)
 export function moduleUnlocked(mi) {
+  // Earlier releases skipped unpublished modules. Keep access for learners who already started here.
+  if (MODS[mi].lessons.some((_, li) => PARTS.some((_, pi) => isDone(mi, li, pi)))) return true;
   for (let i = 0; i < mi; i++) {
     if (MODS[i].ready === false) continue;
     if (!moduleDone(i)) return false;

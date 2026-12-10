@@ -1,13 +1,13 @@
 // Lab instruments: the registry, mounting and the preview thumbnails of the lab list.
 // Each tool exports mount(root) → cleanup and preview(ctx, w, h).
-import { optLab, optPreview } from "./tools/opt.js?v=32";
-import { mlLab, mlPreview } from "./tools/ml.js?v=32";
-import { netLab, netPreview } from "./tools/net.js?v=32";
-import { cnnLab, cnnPreview } from "./tools/cnn.js?v=32";
-import { tensorLab, tensorPreview } from "./tools/tensor.js?v=32";
-import { vecLab, vecPreview } from "./tools/vec.js?v=32";
-import { tfLab, tfPreview } from "./tools/tf.js?v=32";
-import { sampleLab, samplePreview } from "./tools/sample.js?v=32";
+import { optLab, optPreview } from "./tools/opt.js?v=34";
+import { mlLab, mlPreview } from "./tools/ml.js?v=34";
+import { netLab, netPreview } from "./tools/net.js?v=34";
+import { cnnLab, cnnPreview } from "./tools/cnn.js?v=34";
+import { tensorLab, tensorPreview } from "./tools/tensor.js?v=34";
+import { vecLab, vecPreview } from "./tools/vec.js?v=34";
+import { tfLab, tfPreview } from "./tools/tf.js?v=34";
+import { sampleLab, samplePreview } from "./tools/sample.js?v=34";
 import { ctx2d } from "./draw.js?v=32";
 
 const TOOLS = {

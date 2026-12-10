@@ -1,18 +1,19 @@
 // Lesson screen: seven parts, quiz with explanations, progressive hints, Python runs
 import { $, esc } from "../core/dom.js?v=32";
 import { head } from "../components/head.js?v=32";
-import { T } from "../i18n/index.js?v=32";
-import { state, session } from "../core/state.js?v=32";
-import { PARTS, XP } from "../data/meta.js?v=32";
-import { MODS } from "../data/modules.js?v=32";
-import { figureHTML } from "../data/figures.js?v=32";
-import { flowHTML, xKnown } from "../components/explain.js?v=32";
-import { isDone, key as skey, save, lessonReady, lessonDone } from "../core/store.js?v=32";
-import { S } from "../core/store.js?v=32";
-import { completePart } from "../core/progress.js?v=32";
-import { hasIDE, getCode } from "../components/ide.js?v=32";
-import { loadPy } from "../core/pyodide.js?v=32";
-import { render } from "../core/render.js?v=32";
+import { T } from "../i18n/index.js?v=34";
+import { state, session } from "../core/state.js?v=34";
+import { PARTS, XP } from "../data/meta.js?v=34";
+import { MODS } from "../data/modules.js?v=34";
+import { figureHTML } from "../data/figures.js?v=34";
+import { flowHTML, xKnown } from "../components/explain.js?v=34";
+import { isDone, key as skey, save, lessonReady, lessonDone } from "../core/store.js?v=34";
+import { S } from "../core/store.js?v=34";
+import { completePart } from "../core/progress.js?v=34";
+import { hasIDE, getCode } from "../components/ide.js?v=34";
+import { loadPy } from "../core/pyodide.js?v=34";
+import { render } from "../core/render.js?v=34";
+import { toolKnown } from "../labs/index.js?v=34";
 
 export function viewLesson() {
   const m = MODS[state.mod];
@@ -20,6 +21,7 @@ export function viewLesson() {
   const part = PARTS[state.part];
   const done = isDone(state.mod, state.lesson, state.part);
   session.check = null;
+  session.artifact = null;
   session.starter = "";
   session.hydrate = null;
   const lkey = state.mod + "-" + state.lesson;
@@ -29,7 +31,7 @@ export function viewLesson() {
   const steps = PARTS.map((p, i) => {
     const ok = isDone(state.mod, state.lesson, i);
     const sub = ok ? T.ui.doneWord : "";
-    return `<button type="button" data-go="step-${i}" class="${i === state.part ? "on" : ""} ${ok ? "done" : ""}"><i>${i + 1}</i><b>${esc(p.name)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</button>`;
+    return `<button type="button" data-go="step-${i}" class="${i === state.part ? "on" : ""} ${ok ? "done" : ""}"${i === state.part ? ' aria-current="step"' : ""}><i>${i + 1}</i><b>${esc(p.name)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</button>`;
   }).join("");
 
   let body = "";
@@ -38,8 +40,10 @@ export function viewLesson() {
   } else if (part.id === "visual") {
     const v = ls.visual || {};
     body = `<p class="note">${T.ui.simNote}</p>` +
-      (v.x && xKnown(v.x) ? `<div class="sim x-sim"><div data-x="${esc(v.x)}"></div></div>` :
+      (v.x && xKnown(v.x) ? `<div class="sim x-sim"><div data-x="${esc(v.x)}" data-o="${esc(JSON.stringify(v.o || {}))}"></div></div>` :
        v.sim ? `<div class="sim" data-sim="${esc(v.sim)}"></div>` : figureHTML(v.fig || ""));
+    const tool = T.labs.toolList.find(({ id }) => id === ls.tool && toolKnown(id));
+    if (tool) body += `<div class="lesson-tool"><button class="ghost" type="button" data-go="lesson-tool-${esc(tool.id)}">${esc(T.ui.openLessonTool(tool.name))} →</button></div>`;
   } else if (part.id === "code") {
     session.hydrate = ls.code.source;
     body = `<div class="code"><div class="bar"><span>${esc(ls.code.file)}</span><button class="codecopy" type="button" data-go="copycode">${T.ui.copy}</button></div><div id="src" class="ide" data-ro="1"></div></div>` +
@@ -57,8 +61,8 @@ export function viewLesson() {
 
   // actions
   let actions = "";
-  const offline = (part.id === "lab" && ls.lab && ls.lab.runnable === false) ||
-                  (part.id === "challenge" && ls.challenge && ls.challenge.runnable === false);
+  const exercise = ls[part.id];
+  const offline = exercise?.runnable === false && !exercise.local;
   const soft = part.id === "theory" || part.id === "visual" || part.id === "code" || part.id === "summary" || offline;
   if (soft) {
     actions = `<button class="primary" type="button" data-go="credit">${part.id === "summary" ? T.ui.completeLesson : T.ui.markDone}</button>`;
@@ -75,7 +79,7 @@ export function viewLesson() {
 
   return `<button class="back" type="button" data-go="module-${state.mod}">← ${esc(m.title)}</button>` +
     head(T.ui.lessonOf(m.title, state.lesson + 1, m.lessons.length, lessonDone()), ls.title, "") +
-    `<div class="steps" role="tablist" aria-label="Lesson parts">${steps}</div>` +
+    `<nav class="steps" aria-label="${T.ui.lessonParts}">${steps}</nav>` +
     `<article class="lesson${part.id === "theory" && ls.theory && ls.theory.flow ? " has-flow" : ""}">${body}<div class="actions">${actions}</div></article>`;
 }
 
@@ -98,19 +102,56 @@ function theoryHTML(t) {
 
 function labHTML(block, note) {
   if (block.runnable === false) {
+    if (block.local) return localExerciseHTML(block);
     session.hydrate = block.source;
     return `<p class="offnote">${esc(block.note || T.ui.offlineRun)}</p>` +
       `<div class="code"><div class="bar"><span>${esc(block.file)}</span><button class="codecopy" type="button" data-go="copycode">${T.ui.copy}</button></div><div id="src" class="ide" data-ro="1"></div></div>` +
       `<div class="expect" data-label="${T.ui.expectedOutput}">${esc(block.output)}</div>`;
   }
   session.check = block.check;
+  session.artifact = block.artifact;
   session.starter = block.starter;
   session.hydrate = block.starter;
-  return `<p class="note">${esc(note)}</p>` +
+  return (block.task && block.starter && !block.req ? `<p class="lead">${esc(block.task)}</p>` : "") +
+    `<p class="note">${esc(note)}</p>` +
     `<div class="code"><div class="bar"><span>${esc(block.file)}</span></div><div id="src" class="ide"></div><div class="vsbar"><span id="pos">${T.ui.lineCol(1, 1)}</span><span>Spaces: 4</span><span>Python</span><span>UTF-8</span></div>` +
     `<div class="runbar"><button class="primary" type="button" id="run" data-go="run">${T.ui.run}</button><button class="ghost" type="button" data-go="reset">${T.ui.reset}</button><span id="status">Ctrl + Enter</span></div>` +
     `<pre id="stdout">${T.ui.outputHere}</pre></div>` +
+    (block.artifact ? `<figure class="lesson-artifact" id="lessonArtifact" hidden></figure>` : "") +
     `<details class="hint"><summary>${T.ui.hint}</summary><p>${esc(block.hint)}</p></details><p id="verdict" class="msg"></p>`;
+}
+
+function localExerciseHTML(block) {
+  session.hydrate = block.starter;
+  const sourceURL = "data:text/x-python;charset=utf-8," + encodeURIComponent(block.starter);
+  const files = (block.files || []).map(([name, text]) =>
+    ` · <a href="data:text/plain;charset=utf-8,${esc(encodeURIComponent(text))}" download="${esc(name)}">${esc(name)}</a>`).join("");
+  return (!block.req ? `<p class="lead">${esc(block.task)}</p>` : "") +
+    `<p class="offnote">${esc(T.ui.localPython)} <a href="${esc(block.local)}" target="_blank" rel="noopener">${T.ui.localSetup} ↗</a></p>
+    <div class="code"><div class="bar"><span>${esc(block.file)}</span><button class="codecopy" type="button" data-go="copycode">${T.ui.copy}</button></div><div id="src" class="ide" data-ro="1"></div></div>
+    <p class="note"><a href="${esc(sourceURL)}" download="${esc(block.file)}">${T.ui.downloadPython}</a>${files} · <code>python ${esc(block.file)}</code></p>
+    ${block.hint ? `<details class="hint"><summary>${T.ui.hint}</summary><p>${esc(block.hint)}</p></details>` : ""}
+    <div class="expect" data-label="${T.ui.expectedOutput}">${esc(block.output)}</div>
+    <label class="local-result">${T.ui.pastePython}<textarea id="localPythonOutput" rows="3" spellcheck="false"></textarea></label>
+    <button class="primary" type="button" data-go="verify-local">${T.ui.checkPython}</button><p id="verdict" class="msg" aria-live="polite"></p>`;
+}
+
+export function verifyLocalExercise() {
+  const exercise = MODS[state.mod].lessons[state.lesson][PARTS[state.part].id];
+  const output = $("localPythonOutput");
+  if (!exercise?.local || !output) return;
+  const good = exercise.check(output.value);
+  const verdict = $("verdict");
+  verdict.textContent = good ? T.ui.passed : T.ui.notMatch;
+  verdict.className = good ? "msg ok" : "msg bad";
+  if (good) creditExercise();
+}
+
+function creditExercise() {
+  completePart(XP[PARTS[state.part].id]);
+  const chip = document.querySelector(`.steps [data-go="step-${state.part}"]`);
+  if (chip) chip.classList.add("done");
+  document.querySelector(".actions").innerHTML = `<button class="primary" type="button" data-go="next">${T.ui.cont}</button>`;
 }
 
 function quizHTML(quiz, done) {
@@ -170,53 +211,90 @@ function summaryHTML(s) {
   return out;
 }
 
+let lessonRunActive = false;
 async function runCode() {
   const area = $("src");
   const out = $("stdout");
   const st = $("status");
   const btn = $("run");
-  if (!area || !session.check) return;
+  const verdict = $("verdict");
+  const { check, artifact } = session;
+  if (!area || !check || lessonRunActive) return;
   if (!hasIDE()) { if ($("verdict")) { $("verdict").textContent = T.ui.editorLoading; $("verdict").className = "msg"; } return; }
-  if (btn) btn.disabled = true;
-  if ($("verdict")) { $("verdict").textContent = ""; $("verdict").className = "msg"; }   // no stale verdict from an earlier attempt
+  const code = getCode();
+  const preview = $("lessonArtifact");
+  lessonRunActive = true;
+  btn.disabled = true;
+  verdict.textContent = "";
+  verdict.className = "msg";
+  out.classList.remove("passed");
+  if (preview) {
+    if (session.artifactURL) URL.revokeObjectURL(session.artifactURL);
+    session.artifactURL = null;
+    preview.hidden = true;
+    preview.replaceChildren();
+  }
   try {
     const py = await loadPy(st);
+    if (!area.isConnected) return;
+    st.textContent = T.ui.loadingPackages;
+    await py.loadPackagesFromImports(code);
+    if (!area.isConnected) return;
     const lines = [];
     py.setStdout({ batched: (s) => lines.push(s) });
     py.setStderr({ batched: (s) => lines.push(s) });
-    st.textContent = T.ui.loadingPackages;
-    await py.loadPackagesFromImports(getCode());
+    if (artifact && py.FS.analyzePath(artifact).exists) py.FS.unlink(artifact);
     st.textContent = T.ui.running;
-    await py.runPythonAsync(getCode());
+    await py.runPythonAsync(code);
+    if (!area.isConnected) return;
     const text = lines.join("\n");
     out.textContent = text.trim() ? text : T.ui.emptyOutput;
     st.textContent = "Ctrl + Enter";
-    let ok = false;
-    try { ok = !!session.check(text); } catch (e) { ok = false; }
+    const hasArtifact = artifact ? showArtifact(py, artifact, preview) : true;
+    const ok = check(text) && hasArtifact;
     if (ok) {
       // зачёт без перерисовки: вывод и решение ученика остаются на экране
-      completePart(XP[PARTS[state.part].id]);
-      const chip = document.querySelector(`.steps [data-go="step-${state.part}"]`);
-      if (chip) chip.classList.add("done");
-      document.querySelector(".actions").innerHTML = `<button class="primary" type="button" data-go="next">${T.ui.cont}</button>`;
+      creditExercise();
       out.classList.add("passed");
-      $("verdict").textContent = T.ui.passed;
-      $("verdict").className = "msg ok";
+      verdict.textContent = T.ui.passed;
+      verdict.className = "msg ok";
       return;
     }
-    $("verdict").textContent = T.ui.notMatch;
-    $("verdict").className = "msg bad";
+    verdict.textContent = hasArtifact ? T.ui.notMatch : T.ui.missingArtifact(artifact);
+    verdict.className = "msg bad";
   } catch (e) {
     const msg = String((e && e.message) || e);
-    if (out) out.textContent = msg.split("\n").slice(-8).join("\n");
-    if ($("verdict")) {
-      $("verdict").textContent = msg === T.ui.cantLoad ? msg : msg.includes("local server") ? T.ui.needServer : T.ui.runtimeError;
-      $("verdict").className = "msg bad";
-    }
-    if (st) st.textContent = "";
+    if (!area.isConnected) return;
+    out.textContent = msg.split("\n").slice(-8).join("\n");
+    verdict.textContent = msg === T.ui.cantLoad ? msg : msg.includes("local server") ? T.ui.needServer : T.ui.runtimeError;
+    verdict.className = "msg bad";
+    st.textContent = "";
+  } finally {
+    lessonRunActive = false;
+    btn.disabled = false;
   }
-  const again = $("run");
-  if (again) again.disabled = false;
+}
+
+function showArtifact(py, filename, preview) {
+  if (!py.FS.analyzePath(filename).exists) return false;
+  const bytes = py.FS.readFile(filename);
+  const png = [137, 80, 78, 71, 13, 10, 26, 10];
+  if (!png.every((byte, i) => bytes[i] === byte)) return false;
+  const url = URL.createObjectURL(new Blob([bytes], { type: "image/png" }));
+  session.artifactURL = url;
+  const image = new Image();
+  image.src = url;
+  image.alt = T.ui.createdArtifact(filename);
+  image.addEventListener("load", () => {
+    if (image.naturalWidth < 64) image.classList.add("pixel-artifact");
+  });
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.textContent = filename + " ↓";
+  preview.append(image, link);
+  preview.hidden = false;
+  return true;
 }
 
 // quiz answer: mark, explain, lock; score counts first tries

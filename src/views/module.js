@@ -2,12 +2,12 @@
 import { esc } from "../core/dom.js?v=32";
 import { head } from "../components/head.js?v=32";
 import { meter } from "../components/meter.js?v=32";
-import { T } from "../i18n/index.js?v=32";
-import { PARTS, PHASES, ROMAN } from "../data/meta.js?v=32";
-import { MODS } from "../data/modules.js?v=32";
-import { state } from "../core/state.js?v=32";
-import { isDone, lessonDone, lessonReady, lessonUnlocked, partCount } from "../core/store.js?v=32";
-import { pad } from "../core/progress.js?v=32";
+import { T } from "../i18n/index.js?v=34";
+import { PARTS, PHASES, ROMAN } from "../data/meta.js?v=34";
+import { MODS } from "../data/modules.js?v=34";
+import { state } from "../core/state.js?v=34";
+import { isDone, lessonDone, lessonReady, lessonUnlocked, moduleDone, partCount } from "../core/store.js?v=34";
+import { pad } from "../core/progress.js?v=34";
 
 function lessonStatus(mi, li) {
   if (!lessonReady(mi, li)) return { cls: "lock", text: T.ui.lessonStatus[4] };
@@ -32,12 +32,14 @@ export function viewModule() {
       `<span class="lmeter">${meter(d / PARTS.length * 100)}</span>` +
       `<span class="lstat ${st.cls}">${st.text}</span></button>`;
   }).join("");
+  const projectLink = m.project?.workspace !== undefined && moduleDone(state.mod)
+    ? `<button class="ghost" type="button" data-go="project-${m.project.workspace}">${T.pj.open} →</button>` : "";
   const side = inPrep
     ? `<div class="mcard"><h4>${T.ui.lessonStatus[4]}</h4><p style="color:var(--mute);font-size:13px;line-height:1.6;margin:0">${esc(m.about)}</p></div>`
     : `<div class="mcard"><h4>${T.ui.outcomes}</h4><ul>${(m.outcomes || []).map((o) => `<li>${esc(o)}</li>`).join("")}</ul></div>` +
       `<div class="mcard"><h4>${T.ui.prereqs}</h4><ul>${(m.prereqs || []).map((o) => `<li>${esc(o)}</li>`).join("")}</ul></div>` +
       `<div class="mcard"><h4>${T.ui.techUsed}</h4><div class="techchips">${(m.tech || []).map((t) => `<span>${esc(t)}</span>`).join("")}</div></div>` +
-      (m.project ? `<div class="mcard"><h4>${T.ui.moduleProject}</h4><ul><li><b style="color:#f4f6f8">${esc(m.project.name)}</b> — ${esc(m.project.desc)}</li></ul></div>` : "");
+      (m.project ? `<div class="mcard"><h4>${T.ui.moduleProject}</h4><ul><li><b style="color:#f4f6f8">${esc(m.project.name)}</b> — ${esc(m.project.desc)}</li></ul>${projectLink}</div>` : "");
   const ph = PHASES[m.phase] || PHASES[0];
   return `<button class="back" type="button" data-go="program">${T.ui.backProgram}</button>` +
     head(T.ui.moduleOf(state.mod + 1) + " · " + T.ui.phaseN(ROMAN[m.phase], ph.name), m.title, m.about) +

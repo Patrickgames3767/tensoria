@@ -1,6 +1,7 @@
 // Project Lab workspaces: built-in datasets of the browser projects, the Python preamble, the grading checks
 // and the starter files of the projects that run on the student's own machine. No DOM here — the view asks for data.
 import { rng, gauss, makeDataset } from "../labs/engine/math.js?v=32";
+import { CAPSTONE_STARTER } from "./content/capstone.js?v=34";
 
 export const PJ_XP = 150;                                   // awarded once, when every check of a browser project passes
 
@@ -232,6 +233,7 @@ export function pjCanvases(i) {
 
 // ---------- starter files of the projects that run on the student's machine (the solution stays with the student) ----------
 export const PJ_TEMPLATES = {
+  12: CAPSTONE_STARTER,
   5: `"""MNIST classifier: a fully connected network 784-128-10 and your own training loop.
 Run: python train.py   (needs: pip install torch torchvision)"""
 import torch

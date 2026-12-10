@@ -3,15 +3,15 @@
 // machine projects (PyTorch, a GPU, external APIs) get the starter file, a stage checklist and a self-reported result.
 import { $, esc } from "../core/dom.js?v=32";
 import { head } from "../components/head.js?v=32";
-import { T } from "../i18n/index.js?v=32";
-import { PROJECTS } from "../data/datasets.js?v=32";
-import { MODS } from "../data/modules.js?v=32";
-import { pjData, pjCanvases, PJ_TEMPLATES, PJ_XP, PJ_TAIL } from "../data/projectlabs.js?v=32";
-import { S, save, moduleDone } from "../core/store.js?v=32";
-import { state, session } from "../core/state.js?v=32";
-import { completeProject } from "../core/progress.js?v=32";
-import { hasIDE, getCode } from "../components/ide.js?v=32";
-import { loadPy } from "../core/pyodide.js?v=32";
+import { T } from "../i18n/index.js?v=34";
+import { PROJECTS } from "../data/datasets.js?v=34";
+import { MODS } from "../data/modules.js?v=34";
+import { pjData, pjCanvases, PJ_TEMPLATES, PJ_XP, PJ_TAIL } from "../data/projectlabs.js?v=34";
+import { S, save, moduleDone } from "../core/store.js?v=34";
+import { state, session } from "../core/state.js?v=34";
+import { completeProject } from "../core/progress.js?v=34";
+import { hasIDE, getCode } from "../components/ide.js?v=34";
+import { loadPy } from "../core/pyodide.js?v=34";
 import { toast } from "../components/toast.js?v=32";
 import { ctx2d, CLASS_A, CLASS_B } from "../labs/draw.js?v=32";
 

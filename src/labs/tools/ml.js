@@ -3,7 +3,7 @@ import { accuracyOf, makeDataset, splitIndices } from "../engine/math.js?v=32";
 import { FEATS, defaultParams, fit, kmeansCluster, kmeansMap, kmeansStep, logitDataLoss, logitEpoch, predict, probaAt, svmDataLoss, svmEpoch, treeImpurity } from "../engine/ml.js?v=32";
 import { ctx2d, RAMP_DIVERGE, CLASS_A, CLASS_B, SERIES, heatImage, isoLines, strokeIso, lineChart } from "../draw.js?v=32";
 import { mk, fmt, ctlSlider, ctlSelect, ctlSeg, ctlNumber, btn, kpis, panel, toolShell } from "../ui.js?v=32";
-import { T } from "../../i18n/index.js?v=32";
+import { T } from "../../i18n/index.js?v=34";
 
 const MLN = 160, MLR = 3;                         // heat-map resolution and half-width of the plotted square
 const MLDS = ["blobs", "moons", "circles", "xor", "spiral"], MLALGOS = ["logit", "knn", "tree", "svm", "kmeans", "nb"];

@@ -2,7 +2,7 @@
 import { tnsMake, tnsShapesFor, tnsReshape, tnsTranspose, tnsSlice, tnsMakeB, tnsBroadcastAdd, tnsMatmul, tnsStats } from "../engine/tensor.js?v=32";
 import { CLASS_A, CLASS_B } from "../draw.js?v=32";
 import { mk, ctlSelect, ctlSeg, ctlSlider, btn, kpis, panel, toolShell } from "../ui.js?v=32";
-import { T } from "../../i18n/index.js?v=32";
+import { T } from "../../i18n/index.js?v=34";
 
 export function tensorLab(root) {
   const X = T.labs.tensor;

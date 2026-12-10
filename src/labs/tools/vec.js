@@ -2,7 +2,7 @@
 import { vecBuild, vecTopTokens } from "../engine/vec.js?v=32";
 import { ctx2d, CLASS_A, CLASS_B } from "../draw.js?v=32";
 import { mk, ctlSelect, ctlSeg, ctlToggle, kpis, panel, toolShell } from "../ui.js?v=32";
-import { T } from "../../i18n/index.js?v=32";
+import { T } from "../../i18n/index.js?v=34";
 
 const vecMONO = '11px "Geist Mono", ui-monospace, monospace';
 
