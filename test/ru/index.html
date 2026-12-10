@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Архитектура интеллекта — практическая AI-академия: одиннадцать модулей в пяти фазах, от первого массива NumPy до выпуска модели. Python запускается прямо в браузере.">
+<title>Tensoria · Тестовая версия</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Ctext x='8' y='44' fill='white' font-family='Arial' font-size='36' font-weight='700'%3Et%3C/text%3E%3Crect x='34' y='40' width='18' height='5' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Unbounded:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../src/styles/tokens.css?v=32">
+<link rel="stylesheet" href="../src/styles/base.css?v=32">
+<link rel="stylesheet" href="../src/styles/components.css?v=34">
+<link rel="stylesheet" href="../src/styles/views.css?v=32">
+<link rel="stylesheet" href="../src/styles/labs.css?v=32">
+<link rel="stylesheet" href="../src/styles/animations.css">
+</head>
+<body>
+<svg width="0" height="0" class="sprite" aria-hidden="true"><symbol id="mark" viewBox="0 0 48 48" fill="none"><g stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M8 24L21 9L40 19L27 39L8 24"/><path d="M21 9L27 39M8 24L40 19"/></g><g fill="currentColor"><circle cx="8" cy="24" r="3.5"/><circle cx="21" cy="9" r="3.5"/><circle cx="40" cy="19" r="3.5"/><circle cx="27" cy="39" r="3.5"/></g></symbol></svg>
+<div id="intro">
+  <header class="lnav">
+    <button class="brand-link" type="button" data-go="app" aria-label="Tensoria"><svg class="mark"><use href="#mark"/></svg><span class="word">tensoria<i aria-hidden="true"></i></span></button>
+    <span class="test-label">Тестовая версия</span>
+    <nav aria-label="Разделы сайта">
+      <button type="button" data-go="program">Академия</button>
+      <button type="button" data-go="labs">Лаборатории</button>
+      <button type="button" data-go="datasets">Датасеты</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="beam" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <h1>Архитектура<br>интеллекта</h1>
+      <p class="sub">Освой основы машинного обучения и нейросети через наглядную практику прямо в браузере.</p>
+      <div class="cta-row">
+        <button class="btn-solid" type="button" data-go="app">Начать учиться</button>
+        <button class="btn-ghost" type="button" data-go="program">Открыть академию</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="strip">
+    <span>NumPy</span><span>Pandas</span><span>scikit-learn</span><span>Matplotlib</span><span>Pyodide</span><span>Monaco Editor</span>
+  </div>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Учиться кодом, а не слайдами</h2>
+      <p>Каждый урок — семь коротких частей: теория, визуализация, разбор кода, лаборатория, проверка, практика и конспект</p>
+    </div>
+    <div class="home-cards">
+      <article class="hcard"><b>Python в браузере</b><span>NumPy, pandas и scikit-learn запускаются прямо на странице. Среда скачивается один раз и остаётся с тобой до конца трека</span></article>
+      <article class="hcard"><b>Проверка по выводу</b><span>Лаборатория читает результат программы: сошлось с условием — зачёт и XP начисляются сразу, без ручной отправки</span></article>
+      <article class="hcard"><b>Прогресс, который видно</b><span>XP, уровни, бейджи и серия дней показывают, сколько пройдено и как долго держится темп. Прогресс хранится в браузере</span></article>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Одиннадцать модулей, пять фаз</h2>
+      <p>От фундамента данных до выпуска модели — каждая фаза опирается на предыдущую</p>
+    </div>
+    <div class="band-cards">
+      <article class="bcard">
+        <span class="blvl">Фаза I</span>
+        <h3>Данные</h3>
+        <ul>
+          <li><span>NumPy и математический фундамент</span><i>01</i></li>
+          <li><span>Pandas и анализ данных</span><i>02</i></li>
+          <li><span>Компьютерное зрение: первый контакт</span><i>03</i></li>
+        </ul>
+        <p class="res">Уверенно работаете с массивами, таблицами и изображениями</p>
+      </article>
+      <article class="bcard">
+        <span class="blvl">Фаза II</span>
+        <h3>Машинное обучение</h3>
+        <ul>
+          <li><span>Основы машинного обучения</span><i>04</i></li>
+          <li><span>Продвинутый ML и Data-инжиниринг</span><i>05</i></li>
+        </ul>
+        <p class="res">Умеете обучать, валидировать и улучшать классические модели</p>
+      </article>
+      <article class="bcard">
+        <span class="blvl">Фаза III</span>
+        <h3>Глубокое обучение</h3>
+        <ul>
+          <li><span>Математика и нейросети с нуля</span><i>06</i></li>
+          <li><span>PyTorch и глубокое обучение</span><i>07</i></li>
+        </ul>
+        <p class="res">Понимаете, что происходит внутри нейросети</p>
+      </article>
+      <article class="bcard wide">
+        <span class="blvl">Фаза IV</span>
+        <h3>Специализированное DL</h3>
+        <ul>
+          <li><span>Продвинутое компьютерное зрение</span><i>08</i></li>
+          <li><span>NLP и трансформеры</span><i>09</i></li>
+        </ul>
+        <p class="res">Строите модели для изображений и текста</p>
+      </article>
+      <article class="bcard wide">
+        <span class="blvl">Фаза V</span>
+        <h3>AI-инжиниринг</h3>
+        <ul>
+          <li><span>Генеративный AI и современные системы</span><i>10</i></li>
+          <li><span>Деплой, MLOps и финальный инжиниринг</span><i>11</i></li>
+        </ul>
+        <p class="res">Выпускаете модели как настоящие AI-продукты</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="cta">
+    <h2>Первый урок занимает пять минут</h2>
+    <p>Все уроки открыты. Прогресс этой версии хранится отдельно в браузере.</p>
+    <button class="btn-solid" type="button" data-go="app">Начать учиться</button>
+  </section>
+
+  <footer class="lfoot">
+    <div class="lfoot-grid">
+      <div class="lfoot-brand">
+        <span class="word">tensoria<i aria-hidden="true"></i></span>
+        <p>Практическая AI-академия. Учись в своём темпе — прогресс хранится в браузере</p>
+      </div>
+      <div>
+        <h4>Разделы</h4>
+        <ul>
+          <li><button type="button" data-go="program">Академия</button></li>
+          <li><button type="button" data-go="progress">Моё обучение</button></li>
+          <li><button type="button" data-go="labs">Лаборатории</button></li>
+          <li><button type="button" data-go="datasets">Библиотека датасетов</button></li>
+          <li><button type="button" data-go="portfolio">Проектная лаборатория</button></li>
+          <li><button type="button" data-go="cert">Сертификат</button></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Инструменты</h4>
+        <ul>
+          <li>NumPy</li><li>Pandas</li><li>scikit-learn</li><li>Matplotlib</li><li>Pyodide</li><li>Monaco Editor</li>
+        </ul>
+      </div>
+    </div>
+    <div class="lfoot-bar"><span>© 2026 Tensoria</span><span class="lfoot-links"><a href="../en/" lang="en">English</a></span></div>
+  </footer>
+</div>
+
+<div id="app" inert>
+  <header class="topnav">
+    <button class="brand" type="button" data-go="program" aria-label="Tensoria"><svg class="mark"><use href="#mark"/></svg><span class="word">tensoria<i aria-hidden="true"></i></span></button>
+    <nav aria-label="Разделы">
+      <button type="button" data-go="program">Академия</button>
+      <button type="button" data-go="progress">Моё обучение</button>
+      <button type="button" data-go="labs">Лаборатории</button>
+      <button type="button" data-go="portfolio">Проекты</button>
+      <button type="button" data-go="datasets">Датасеты</button>
+    </nav>
+    <div class="tnav-right"><span class="test-label">Тестовая версия</span>
+      <div class="xp-pill" id="xpPill" title="">
+        <span class="lvl" id="lvlLabel">Уровень 1</span>
+        <span id="xpText">0 XP</span>
+        <i class="bar" aria-hidden="true"><i id="xpBar"></i></i>
+      </div>
+      <span id="streakText" class="streak" hidden></span>
+      <details class="acct-dd" id="acctDD">
+        <summary id="acctBtn" aria-label="Аккаунт"><span class="avatar" id="avatar">?</span></summary>
+        <div class="acct-menu" id="acctMenu"></div>
+      </details>
+    </div>
+  </header>
+  <main id="main"></main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>window.TENSORIA_LANG = "ru";</script>
+<script type="module" src="../src/main.js?v=34"></script>
+</body>
+</html>

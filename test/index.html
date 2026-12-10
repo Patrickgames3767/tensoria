@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tensoria</title>
+<meta name="robots" content="noindex, nofollow">
+<script>
+// Root redirect: prefer the saved choice, then the browser language
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem("tensoria-test-lang"); } catch (e) {}
+  var lang = (saved === "ru" || saved === "en" ? saved : null) || ((navigator.language || "en").toLowerCase().indexOf("ru") === 0 ? "ru" : "en");
+  location.replace(lang + "/");
+})();
+</script>
+</head>
+<body>
+<p><a href="en/">English</a> · <a href="ru/">Русский</a></p>
+</body>
+</html>
