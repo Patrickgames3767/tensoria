@@ -11,6 +11,10 @@ for (const [lang, existing] of [["ru", RU.datasets], ["en", EN.datasets]]) {
     const path = slug ? "../../../" : "../../";
     const home = slug ? "../../" : "../";
     const escape = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    const navItems = lang === "ru"
+      ? [["academy", "Академия"], ["progress", "Моё обучение"], ["labs", "Лаборатории"], ["projects", "Проекты"]]
+      : [["academy", "Academy"], ["progress", "My learning"], ["labs", "Labs"], ["projects", "Projects"]];
+    const nav = navItems.map(([view, label]) => `<a href="${home}?view=${view}">${label}</a>`).join("");
     await mkdir(folder, { recursive: true });
     await writeFile(new URL("index.html", folder), `<!doctype html>
 <html lang="${lang}">
@@ -22,8 +26,9 @@ for (const [lang, existing] of [["ru", RU.datasets], ["en", EN.datasets]]) {
 <link rel="stylesheet" href="${path}src/styles/tokens.css?v=32">
 <link rel="stylesheet" href="${path}src/styles/base.css?v=32">
 <link rel="stylesheet" href="${path}src/styles/components.css?v=34">
+<link rel="stylesheet" href="${path}src/styles/dataset-nav.css">
 <body class="ds-page">
-<header class="ds-site"><a href="${home}" class="ds-brand">tensoria<span>_</span></a><a href="${slug ? "../" : "./"}">${prefix}</a></header>
+<header class="ds-site"><a href="${home}" class="ds-brand">tensoria<span>_</span></a><nav class="ds-nav" aria-label="${lang === "ru" ? "Разделы Tensoria" : "Tensoria sections"}">${nav}<a href="${slug ? "../" : "./"}" aria-current="${slug ? "location" : "page"}">${prefix}</a></nav></header>
 <main data-dataset="${slug}"></main>
 <script>window.TENSORIA_LANG = "${lang}";</script>
 <script type="module" src="${path}src/views/dataset-page.js"></script>

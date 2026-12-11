@@ -1,0 +1,10 @@
+.ds-site:has(.ds-nav) { flex-wrap: wrap; gap: .55rem 1.65rem; }
+.ds-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .4rem; }
+.ds-nav a { display: inline-flex; align-items: center; min-height: 36px; border-radius: 6px; padding: 0 .65rem; font-size: .875rem; white-space: nowrap; }
+.ds-nav a:hover, .ds-nav a:focus-visible { background: #232a36; color: #fff; }
+.ds-nav a[aria-current] { background: #243247; color: #d7e8ff; }
+.ds-nav a:focus-visible { outline: 2px solid #a5ceff; outline-offset: 2px; }
+@media (max-width: 640px) {
+  .ds-site:has(.ds-nav) { justify-content: flex-start; }
+  .ds-nav { flex-basis: 100%; }
+}
