@@ -14,6 +14,7 @@ import { switchLang } from "../components/sidebar.js?v=34";
 import { enterApp, exitApp, isInside } from "../views/intro.js?v=34";
 import { toast } from "../components/toast.js?v=32";
 import { T } from "../i18n/index.js?v=34";
+import { catalogURL } from "../views/datasets.js?v=34";
 
 export function advance() {
   if (state.part < PARTS.length - 1) { state.part++; render(); return; }
@@ -81,7 +82,8 @@ export function onClick(e) {
     onOpt(qi, oi);
     return;
   }
-  if (v === "program" || v === "progress" || v === "labs" || v === "datasets" || v === "portfolio" || v === "cert" || v === "profile") {
+  if (v === "datasets") { location.assign(catalogURL); return; }
+  if (v === "program" || v === "progress" || v === "labs" || v === "portfolio" || v === "cert" || v === "profile") {
     if (v === "labs") { state.lab = ""; state.labReturn = ""; }
     if (v === "portfolio") state.project = -1;
     state.view = v; if (isInside()) render(); else enterApp(); return;

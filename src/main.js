@@ -32,3 +32,11 @@ try {
     enterApp();
   }
 } catch (e) { /* nothing to restore */ }
+// Direct entry into the academy.
+const requestedView = new URLSearchParams(location.search).get("view");
+const sections = { academy: "program", labs: "labs", projects: "portfolio", progress: "progress", profile: "profile", certificate: "cert" };
+if (Object.hasOwn(sections, requestedView) && !isInside()) {
+  state.view = sections[requestedView];
+  enterApp();
+  document.getElementById("intro").hidden = true;
+}

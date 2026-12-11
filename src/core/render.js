@@ -15,7 +15,7 @@ import { viewModule } from "../views/module.js?v=34";
 import { viewLesson } from "../views/lesson.js?v=34";
 import { viewProgress } from "../views/progress.js?v=34";
 import { viewLabs } from "../views/labs.js?v=34";
-import { viewData } from "../views/datasets.js?v=34";
+import { viewData, mountData } from "../views/datasets.js?v=34";
 import { viewPortfolio, portfolioTitle, mountProject } from "../views/portfolio.js?v=34";
 import { viewCert } from "../views/cert.js?v=34";
 import { viewProfile } from "../views/profile.js?v=34";
@@ -45,6 +45,7 @@ export function render() {
   mountSims();
   mountExplain();
   mountLabs();
+  mountData($("main"));
   reveal($("main"));
   if (jump) {
     $("main").scrollTop = 0;
